@@ -83,6 +83,20 @@
     border-radius:8px;padding:6px 8px;font-size:12px;outline:none;cursor:pointer;
   }
   .lang-wrap select:hover{border-color:#3a4457;}
+  /* ---- 问号提示 ---- */
+  .help{
+    display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;
+    border:1px solid #3a4457;color:#8b95a8;font-size:10px;line-height:1;cursor:help;
+    margin-left:4px;vertical-align:1px;user-select:none;flex:none;
+  }
+  .help:hover,.help:focus{color:#ff8a3d;border-color:#ff8a3d;outline:none;}
+  .help .tip{display:none;}
+  #helpTip{
+    position:fixed;z-index:99;max-width:260px;background:#1b2130;border:1px solid #33405a;
+    color:#d6dde9;font-size:12.5px;line-height:1.65;padding:9px 11px;border-radius:9px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .12s;
+  }
+  #helpTip.on{opacity:1;}
 
   .btn{
     display:inline-flex;align-items:center;gap:6px;
@@ -102,6 +116,7 @@
   }
   .btn.primary:hover:not(:disabled){filter:brightness(1.06);}
   .btn.ghost{background:transparent;}
+  a.btn{text-decoration:none;cursor:pointer;}
 
   /* ---------- 布局 ---------- */
   header{flex:none;}
@@ -560,12 +575,22 @@
   }
 
   @media (max-width:520px){
+    .brand h1{display:none;}
+    #lnkIntro,#btnPickFile{padding:7px 9px;font-size:12.5px;}
     #btnStepBack,#btnStepFwd,.ctrl-sep{display:none;}
     .controls{padding:6px 8px;gap:5px;}
     .timecode{font-size:11.5px;}
   }
 
   @media (max-width:600px){
+    .brand{gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;}
+    .head-actions{flex:none;}
+  }
+  /* 极窄屏：操作按钮换行，避免挤出屏幕 */
+  @media (max-width:430px){
+    header{flex-wrap:wrap;row-gap:6px;}
+    .head-actions{width:100%;justify-content:flex-end;gap:6px;}
+    .head-actions .btn{padding:6px 9px;font-size:12.5px;}
     header{padding:9px 12px;gap:8px;}
     .brand{gap:8px;}
     .brand h1{font-size:14px;}
@@ -612,6 +637,7 @@
         <option value="ja">日本語</option>
       </select>
     </label>
+    <a class="btn ghost" href="./intro.html" id="lnkIntro">介绍</a>
     <button class="btn ghost" id="btnPickFile">导入视频</button>
     <button class="btn primary" id="btnExportAll" disabled>导出全部</button>
   </div>
@@ -632,7 +658,7 @@
         </div>
       </div>
       <div class="crop-bar" id="cropBar">
-        <button class="chip" id="btnCrop"><i></i>裁切</button>
+        <button class="chip" id="btnCrop"><i></i>裁切<span class="help" tabindex="0">?<span class="tip">打开后可拖动裁切框，或直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。</span></span></button>
         <div class="crop-opts" id="cropOpts">
           <button data-r="free" class="on">自由</button>
           <button data-r="1:1">1:1</button>
@@ -682,7 +708,7 @@
       </div>
       <div class="tl-hint">
         <span class="hint-main">在轨道上<b style="color:#98a3b6">拖拽框选</b>片段 · 拖动片段左右边缘微调 · <kbd>Del</kbd> 删除选中</span>
-        <button class="chip on" id="btnHover"><i></i>悬停预览</button>
+        <button class="chip on" id="btnHover"><i></i>悬停预览<span class="help" tabindex="0">?<span class="tip">鼠标在时间轴上移动时，浮窗实时显示该位置的画面帧；鼠标移出时间轴立即隐藏。关闭后不再解码预览帧，可省一点性能。</span></span></button>
         <span id="zoomInfo"></span>
       </div>
     </div>
@@ -730,7 +756,7 @@
       </div>
       <div class="row3">
         <div class="field">
-          <div class="field-label">帧率 <b id="lblFps">12</b></div>
+          <div class="field-label">帧率 <b id="lblFps">12</b><span class="help" tabindex="0">?<span class="tip">每秒取多少帧。10–12fps 足够表达大多数动作；快速运动用 15–20fps 更顺滑，但体积会线性增加；24fps 基本等于原片流畅度。</span></span></div>
           <select id="selFps">
             <option value="6">6 fps</option>
             <option value="8">8 fps</option>
@@ -742,7 +768,7 @@
           </select>
         </div>
         <div class="field">
-          <div class="field-label">宽度 <b id="lblWidth">400px</b></div>
+          <div class="field-label">宽度 <b id="lblWidth">400px</b><span class="help" tabindex="0">?<span class="tip">导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。</span></span></div>
           <select id="selWidth">
             <option value="0">原始尺寸</option>
             <option value="640">640px</option>
@@ -754,7 +780,7 @@
           </select>
         </div>
         <div class="field for-gif">
-          <div class="field-label">颜色数 <b id="lblColors">128</b></div>
+          <div class="field-label">颜色数 <b id="lblColors">128</b><span class="help" tabindex="0">?<span class="tip">GIF 最多 256 色。128 色是画质与体积的平衡点；纯色、文字、表情包用 64 色甚至 32 色几乎看不出差别；真人实拍和渐变多的画面建议 256 色。</span></span></div>
           <select id="selColors">
             <option value="32">32 色</option>
             <option value="64">64 色</option>
@@ -765,15 +791,15 @@
       </div>
       <div class="switch-grid">
         <div class="switch for-gif">
-          <span title="渐变更平滑，体积略增">抖动</span>
+          <span title="渐变更平滑，体积略增">抖动<span class="help" tabindex="0">?<span class="tip">抖动（Dithering）：颜色不够用时，用相邻像素点阵混色来模拟中间色，让渐变、皮肤、天空更顺滑，代价是细微噪点和略大的体积。有明显渐变时建议开启，纯色素材可关掉。</span></span></span>
           <div class="sw on" id="swDither" data-key="dither"></div>
         </div>
         <div class="switch for-gif">
-          <span title="只编码与上一帧不同的像素，体积明显更小">变化区域</span>
+          <span title="只编码与上一帧不同的像素，体积明显更小">变化区域<span class="help" tabindex="0">?<span class="tip">只记录与上一帧不同的像素，其余区域复用上一帧。固定机位、口播、屏幕录制的静态部分越多越省体积；整帧剧烈变化（快速摇镜、特效）时收益很小，可以关掉省 CPU。</span></span></span>
           <div class="sw on" id="swOpt" data-key="optimize"></div>
         </div>
         <div class="switch for-anim span2">
-          <span title="关闭则只播一遍">无限循环</span>
+          <span title="关闭则只播一遍">无限循环<span class="help" tabindex="0">?<span class="tip">开启后动图循环播放不止；关闭则只播一遍后停在最后一帧。GIF、WebP、APNG 都生效，MP4 与实况照片不受影响。</span></span></span>
           <div class="sw on" id="swLoop" data-key="loop"></div>
         </div>
       </div>
@@ -3143,7 +3169,7 @@
 
   var M = {
     'en': {
-      '导入视频':'Import video','导出全部':'Export all','裁切':'Crop','自由':'Free',
+      '介绍':'About','导入视频':'Import video','导出全部':'Export all','裁切':'Crop','自由':'Free',
       '居中':'Center','全画面':'Full frame','拖入视频，或点击选择文件':'Drop a video here, or click to choose',
       '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'MP4 / MOV / WebM / MKV. Decoding and encoding run entirely in your browser,',
       '视频不会上传':'nothing is uploaded','入点 I':'In I','出点 O':'Out O','静音':'Mute',
@@ -3180,7 +3206,7 @@
       '不导出':'Skip'
     },
     'ja': {
-      '导入视频':'動画を読み込む','导出全部':'すべて書き出す','裁切':'トリミング','自由':'自由',
+      '介绍':'紹介','导入视频':'動画を読み込む','导出全部':'すべて書き出す','裁切':'トリミング','自由':'自由',
       '居中':'中央','全画面':'全体','拖入视频，或点击选择文件':'動画をドロップ、またはクリックして選択',
       '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'MP4 / MOV / WebM / MKV に対応。デコードとエンコードはすべてブラウザ内で行われ、',
       '视频不会上传':'動画はアップロードされません','入点 I':'開始 I','出点 O':'終了 O','静音':'ミュート',
@@ -3215,7 +3241,7 @@
       '正在检测解码方式…':'デコード方式を判定中…','正在导出…':'書き出し中…'
     },
     'zh-TW': {
-      '导入视频':'匯入影片','导出全部':'匯出全部','裁切':'裁切','自由':'自由',
+      '介绍':'介紹','导入视频':'匯入影片','导出全部':'匯出全部','裁切':'裁切','自由':'自由',
       '居中':'置中','全画面':'全畫面','拖入视频，或点击选择文件':'拖入影片，或點擊選擇檔案',
       '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'支援 MP4 / MOV / WebM / MKV。全程在瀏覽器本機解碼與編碼，',
       '视频不会上传':'影片不會上傳','入点 I':'入點 I','出点 O':'出點 O','静音':'靜音',
@@ -3249,6 +3275,40 @@
       '正在检测解码方式…':'正在偵測解碼方式…','正在导出…':'正在匯出…'
     }
   };
+
+  var M_EXTRA = {
+    'en': {
+      '每秒取多少帧。10–12fps 足够表达大多数动作；快速运动用 15–20fps 更顺滑，但体积会线性增加；24fps 基本等于原片流畅度。':'How many frames per second to sample. 10–12fps covers most motion; use 15–20fps for fast action at the cost of size. 24fps is basically the source smoothness.',
+      '导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。':'Output width; height follows the source or crop ratio automatically. 400px suits chat and web, 640px suits slides, under 320px gives the smallest files.',
+      'GIF 最多 256 色。128 色是画质与体积的平衡点；纯色、文字、表情包用 64 色甚至 32 色几乎看不出差别；真人实拍和渐变多的画面建议 256 色。':'GIF allows up to 256 colors. 128 is the sweet spot. Flat colors, text and stickers look the same at 64 or even 32 colors; live-action footage with gradients deserves 256.',
+      '抖动（Dithering）：颜色不够用时，用相邻像素点阵混色来模拟中间色，让渐变、皮肤、天空更顺滑，代价是细微噪点和略大的体积。有明显渐变时建议开启，纯色素材可关掉。':'Dithering: when the palette is too small, neighboring pixels are mixed to simulate missing colors, smoothing gradients and skin tones at the cost of slight noise and a bigger file. Keep it on for gradients, turn it off for flat art.',
+      '只记录与上一帧不同的像素，其余区域复用上一帧。固定机位、口播、屏幕录制的静态部分越多越省体积；整帧剧烈变化（快速摇镜、特效）时收益很小，可以关掉省 CPU。':'Only pixels that changed since the previous frame are encoded, the rest is reused. Great for static shots, talking heads and screen recordings; little gain when the whole frame keeps changing, so turn it off to save CPU.',
+      '开启后动图循环播放不止；关闭则只播一遍后停在最后一帧。GIF、WebP、APNG 都生效，MP4 与实况照片不受影响。':'On: loops forever. Off: plays once and stops on the last frame. Applies to GIF, WebP and APNG; MP4 and Live Photo are unaffected.',
+      '打开后可拖动裁切框，或直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。':'Turn on to drag the crop box, or pick 1:1, 16:9, 9:16 and so on. Exports use exactly the cropped pixel size, with no stretching.',
+      '鼠标在时间轴上移动时，浮窗实时显示该位置的画面帧；鼠标移出时间轴立即隐藏。关闭后不再解码预览帧，可省一点性能。':'Move the pointer over the timeline to see the frame at that position; it hides as soon as you leave. Turning it off stops preview decoding to save a bit of CPU.'
+    },
+    'ja': {
+      '每秒取多少帧。10–12fps 足够表达大多数动作；快速运动用 15–20fps 更顺滑，但体积会线性增加；24fps 基本等于原片流畅度。':'1 秒あたり何コマ取り込むか。10–12fps でほとんどの動きは表現できます。速い動きは 15–20fps が滑らかですが容量は増えます。24fps はほぼ元動画と同じ滑らかさです。',
+      '导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。':'出力の幅。高さは元の比率またはトリミング比率から自動計算されます。400px はチャットや Web、640px はスライド向け、320px 以下で最小容量になります。',
+      'GIF 最多 256 色。128 色是画质与体积的平衡点；纯色、文字、表情包用 64 色甚至 32 色几乎看不出差别；真人实拍和渐变多的画面建议 256 色。':'GIF は最大 256 色。128 色が画質と容量のバランス点です。単色・文字・スタンプは 64 色や 32 色でもほぼ差がなく、実写やグラデーションが多い映像は 256 色がおすすめです。',
+      '抖动（Dithering）：颜色不够用时，用相邻像素点阵混色来模拟中间色，让渐变、皮肤、天空更顺滑，代价是细微噪点和略大的体积。有明显渐变时建议开启，纯色素材可关掉。':'ディザリング：色数が足りないとき、隣接画素を混ぜて中間色を擬似再現し、グラデーションや肌・空を滑らかにします。細かいノイズと容量増が代償です。グラデーションがある場合はオン、単色素材ならオフがおすすめ。',
+      '只记录与上一帧不同的像素，其余区域复用上一帧。固定机位、口播、屏幕录制的静态部分越多越省体积；整帧剧烈变化（快速摇镜、特效）时收益很小，可以关掉省 CPU。':'前フレームと異なる画素だけを記録し、それ以外は再利用します。固定カメラ・トーク・画面録画など静止部分が多いほど効果的です。画面全体が大きく動く場合は効果が薄いので、オフにして CPU を節約できます。',
+      '开启后动图循环播放不止；关闭则只播一遍后停在最后一帧。GIF、WebP、APNG 都生效，MP4 与实况照片不受影响。':'オンで無限ループ、オフで 1 回だけ再生して最後のコマで停止します。GIF・WebP・APNG に適用され、MP4 とライブフォトには影響しません。',
+      '打开后可拖动裁切框，或直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。':'オンにすると枠をドラッグでき、1:1・16:9・9:16 などの比率も選べます。書き出しは枠内の画素数どおりで、引き伸ばしはされません。',
+      '鼠标在时间轴上移动时，浮窗实时显示该位置的画面帧；鼠标移出时间轴立即隐藏。关闭后不再解码预览帧，可省一点性能。':'タイムライン上でマウスを動かすと、その位置のコマをプレビュー表示します。タイムラインから出ると即座に隠れます。オフにするとプレビュー用のデコードを止めて負荷を少し減らせます。'
+    },
+    'zh-TW': {
+      '每秒取多少帧。10–12fps 足够表达大多数动作；快速运动用 15–20fps 更顺滑，但体积会线性增加；24fps 基本等于原片流畅度。':'每秒取多少幀。10–12fps 已足夠表現大多數動作；快速運動用 15–20fps 更順暢，但體積會線性增加；24fps 幾乎等於原片流暢度。',
+      '导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。':'匯出畫面的寬度，高度依原比例或裁切比例自動計算。400px 適合聊天與網頁，640px 適合簡報與大螢幕，320px 以下體積最小。',
+      'GIF 最多 256 色。128 色是画质与体积的平衡点；纯色、文字、表情包用 64 色甚至 32 色几乎看不出差别；真人实拍和渐变多的画面建议 256 色。':'GIF 最多 256 色。128 色是畫質與體積的平衡點；單色、文字、貼圖用 64 色甚至 32 色幾乎看不出差別；真人實拍與漸層多的畫面建議 256 色。',
+      '抖动（Dithering）：颜色不够用时，用相邻像素点阵混色来模拟中间色，让渐变、皮肤、天空更顺滑，代价是细微噪点和略大的体积。有明显渐变时建议开启，纯色素材可关掉。':'抖動（Dithering）：顏色不夠時，用相鄰像素點陣混色模擬中間色，讓漸層、膚色、天空更順暢，代價是細微噪點與略大的體積。有明顯漸層時建議開啟，單色素材可關閉。',
+      '只记录与上一帧不同的像素，其余区域复用上一帧。固定机位、口播、屏幕录制的静态部分越多越省体积；整帧剧烈变化（快速摇镜、特效）时收益很小，可以关掉省 CPU。':'只記錄與上一幀不同的像素，其餘區域沿用上一幀。固定機位、口播、螢幕錄影的靜態部分越多越省體積；整幀劇烈變化時效益很小，可關閉以節省 CPU。',
+      '开启后动图循环播放不止；关闭则只播一遍后停在最后一帧。GIF、WebP、APNG 都生效，MP4 与实况照片不受影响。':'開啟後動圖無限循環；關閉則只播一遍並停在最後一幀。GIF、WebP、APNG 都適用，MP4 與實況照片不受影響。',
+      '打开后可拖动裁切框，或直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。':'開啟後可拖曳裁切框，或直接點 1:1、16:9、9:16 等比例。匯出檔案會嚴格依框內像素尺寸產生，不會拉伸變形。',
+      '鼠标在时间轴上移动时，浮窗实时显示该位置的画面帧；鼠标移出时间轴立即隐藏。关闭后不再解码预览帧，可省一点性能。':'滑鼠在時間軸上移動時，浮窗即時顯示該位置的畫面幀；移出時間軸立即隱藏。關閉後不再解碼預覽幀，可省一點效能。'
+    }
+  };
+  Object.keys(M_EXTRA).forEach(function (k) { Object.assign(M[k], M_EXTRA[k]); });
 
   var RULES = {
     'en': [
@@ -3404,6 +3464,49 @@
   apply(initial);
 
   window.__i18n = { apply: apply, get lang() { return current; } };
+})();
+</script>
+
+<div id="helpTip" role="tooltip"></div>
+<script>
+(function () {
+  var tip = document.getElementById('helpTip');
+  var target = null;
+  function show(el) {
+    var src = el.querySelector('.tip');
+    if (!src) return;
+    target = el;
+    tip.textContent = src.textContent.trim();
+    tip.classList.add('on');
+    place();
+  }
+  function place() {
+    if (!target) return;
+    var r = target.getBoundingClientRect();
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    var top = r.top - h - 8;
+    if (top < 8) top = r.bottom + 8;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hide() { target = null; tip.classList.remove('on'); }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest ? e.target.closest('.help') : null;
+    if (el) show(el); else if (!e.target.closest || !e.target.closest('#helpTip')) hide();
+  });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('.help');
+    if (el) show(el);
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('.help');
+    if (el) { e.preventDefault(); e.stopPropagation(); show(el); }
+    else hide();
+  });
+  addEventListener('scroll', hide, true);
+  addEventListener('resize', hide);
 })();
 </script>
 </body>
