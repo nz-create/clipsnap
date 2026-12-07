@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ClipSnap 撷帧 · 视频片段批量导出 GIF / 实况</title>
+<title>ClipSnap 截影 · 快速剪辑视频片段生成动图</title>
+<meta name="description" content="ClipSnap（截影）是一款快速剪辑视频片段生成动图的在线工具：在时间轴上框选多段视频，一次导出 GIF、动态 WebP、APNG、MP4 与 iPhone 实况照片。全程浏览器本地运算，视频不上传。">
+<meta name="keywords" content="视频转GIF,视频片段导出,批量截取视频,视频转动图,视频裁切导出,动态WebP,APNG,实况照片,在线剪辑工具,ClipSnap">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://clipsnap.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClipSnap 截影">
+<meta property="og:title" content="ClipSnap 截影 · 快速剪辑视频片段生成动图">
+<meta property="og:description" content="框选视频片段，批量导出 GIF / 动态 WebP / APNG / MP4 / iPhone 实况照片。浏览器本地处理，视频不上传。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ClipSnap 截影 · 快速剪辑视频片段生成动图">
+<meta name="twitter:description" content="框选视频片段，批量导出 GIF / 动态 WebP / APNG / MP4 / iPhone 实况照片。">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ClipSnap 截影","applicationCategory":"MultimediaApplication","operatingSystem":"Web","description":"快速剪辑视频中的片段为动图的在线工具，支持批量框选片段并导出 GIF、动态 WebP、APNG、MP4 与 iPhone 实况照片，全部在浏览器本地完成。","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"inLanguage":["zh-CN","zh-TW","en","ja"]}
+</script>
 <style>
   :root{
     --bg:#0b0d12;
@@ -59,6 +78,11 @@
   .brand h1 .cn{color:var(--muted,#8b93a1);font-weight:500;margin-left:2px;font-size:13px;}
   .brand .ver{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;}
   .head-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .lang-wrap select{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:6px 8px;font-size:12px;outline:none;cursor:pointer;
+  }
+  .lang-wrap select:hover{border-color:#3a4457;}
 
   .btn{
     display:inline-flex;align-items:center;gap:6px;
@@ -576,10 +600,18 @@
 <header>
   <div class="brand">
     <div class="logo">CS</div>
-    <h1>ClipSnap <span class="cn">撷帧</span></h1>
-    <span class="ver">v1.5.3</span>
+    <h1>ClipSnap <span class="cn">截影</span></h1>
+    <span class="ver">v1.6.1</span>
   </div>
   <div class="head-actions">
+    <label class="lang-wrap" title="Language / 语言">
+      <select id="langSel" aria-label="Language">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </label>
     <button class="btn ghost" id="btnPickFile">导入视频</button>
     <button class="btn primary" id="btnExportAll" disabled>导出全部</button>
   </div>
@@ -2802,8 +2834,8 @@
 
     return {
       files: [
-        { blob: new Blob([jpeg], { type: 'image/jpeg' }), ext: 'jpg', kind: 'image', suffix: '_实况' },
-        { blob: new Blob([r.bytes], { type: 'video/quicktime' }), ext: 'mov', kind: 'video', suffix: '_实况' }
+        { blob: new Blob([jpeg], { type: 'image/jpeg' }), ext: 'jpg', kind: 'image', suffix: '_live' },
+        { blob: new Blob([r.bytes], { type: 'video/quicktime' }), ext: 'mov', kind: 'video', suffix: '_live' }
       ],
       width: r.width, height: r.height, frames: r.frames
     };
@@ -2840,7 +2872,7 @@
         const res = await encodeSegment(seg, (f, total) => {
           setProgress(i, list.length, f, total, `片段 ${i + 1}/${list.length} · 帧 ${f}/${total}`);
         });
-        const base = `${state.fileName}_片段${String(i + 1).padStart(2, '0')}`;
+        const base = `${state.fileName}_clip${String(i + 1).padStart(2, '0')}`;
         for (const f of res.files) {
           state.results.push({
             name: `${base}${f.suffix || ''}.${f.ext}`,
@@ -3013,7 +3045,7 @@
       files.push({ name: r.name, data: buf });
     }
     const zip = makeZip(files);
-    downloadBlob(zip, `${state.fileName}_GIF合集.zip`);
+    downloadBlob(zip, `${state.fileName}_clips.zip`);
   });
 
   function downloadBlob(blob, name) {
@@ -3093,11 +3125,285 @@
     if (typeof APP_VERSION === 'string' && APP_VERSION) {
       const chip = document.querySelector('.brand .ver');
       if (chip) chip.textContent = APP_VERSION;
-      document.title = `ClipSnap 撷帧 ${APP_VERSION} · 视频片段批量导出 GIF / 实况`;
+      // 标题与描述由多语言模块按当前语言设置
     }
   })();
 
   window.__app = { state, exportSegments, addSegment, makeZip, seekTo, renderSegments, getMp4Index };
+})();
+</script>
+
+<script>
+/* ================= 多语言（i18n） =================
+ * 做法：记录每个文本节点/属性的原文，切换语言时从原文重新翻译，
+ * 因此可以任意来回切换而不丢失中文。动态内容由 MutationObserver 兜底。
+ */
+(function () {
+  'use strict';
+
+  var M = {
+    'en': {
+      '导入视频':'Import video','导出全部':'Export all','裁切':'Crop','自由':'Free',
+      '居中':'Center','全画面':'Full frame','拖入视频，或点击选择文件':'Drop a video here, or click to choose',
+      '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'MP4 / MOV / WebM / MKV. Decoding and encoding run entirely in your browser,',
+      '视频不会上传':'nothing is uploaded','入点 I':'In I','出点 O':'Out O','静音':'Mute',
+      '在轨道上':'Drag on the track to ','拖拽框选':'mark a clip',
+      '片段 · 拖动片段左右边缘微调 ·':' · drag clip edges to fine-tune ·','删除选中':'delete the selected one',
+      '悬停预览':'Hover preview','片段':'Clips','导出设置':'Export','结果':'Results',
+      '还没有片段':'No clips yet','在下方时间轴上按住并拖拽即可框出第一段':'Hold and drag on the timeline below to mark your first clip',
+      '均分':'Split','段':'clips','应用':'Apply','清空':'Clear','导出格式':'Format',
+      'GIF 动图':'GIF','动态 WebP（更小更清晰）':'Animated WebP (smaller, sharper)',
+      'APNG 无损动图':'APNG (lossless)','MP4 短视频（H.264）':'MP4 video (H.264)',
+      'iPhone 实况照片（实验）':'iPhone Live Photo (experimental)','帧率':'Frame rate','宽度':'Width',
+      '原始尺寸':'Original','颜色数':'Colors','32 色':'32 colors','64 色':'64 colors',
+      '128 色':'128 colors','256 色':'256 colors','抖动':'Dither','变化区域':'Changed area',
+      '无限循环':'Loop forever','导出结果':'Results',
+      '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'Each clip becomes one file — download individually or grab them all as a ZIP.',
+      '打包下载全部 ZIP':'Download all as ZIP',
+      '播放 / 暂停 (空格)':'Play / pause (Space)','后退一帧 (←)':'Previous frame (←)','前进一帧 (→)':'Next frame (→)',
+      '把选中片段的起点设为当前时间 (I)':'Set clip start to current time (I)',
+      '把选中片段的终点设为当前时间 (O)':'Set clip end to current time (O)',
+      '渐变更平滑，体积略增':'Smoother gradients, slightly larger file',
+      '只编码与上一帧不同的像素，体积明显更小':'Encode only changed pixels, much smaller file',
+      '关闭则只播一遍':'Turn off to play once','预览这一段':'Preview this clip','删除':'Delete',
+      '先选中一个片段':'Select a clip first','请选择视频文件':'Please choose a video file',
+      '这个视频浏览器解不了（可能是 HEVC/AV1 编码），换个 MP4(H.264) 试试':'This browser cannot decode the video (maybe HEVC/AV1). Try an MP4 (H.264).',
+      'GIF 兼容性最好，任何平台都能播；体积相对大，颜色最多 256 色。':'GIF plays everywhere; files are larger, up to 256 colors.',
+      '动画 WebP：体积通常只有 GIF 的 1/3，画质更好。微信、浏览器、安卓相册都支持，老版 iOS 可能需要转码。':'Animated WebP: about a third the size of GIF with better quality. Works in WeChat, browsers and Android galleries; older iOS may need conversion.',
+      'APNG：逐帧无损，画质最好、支持半透明，但体积最大（适合短片段）。':'APNG: lossless frames, best quality with alpha, but the largest files — best for short clips.',
+      'MP4（H.264）：可发朋友圈 / 微信 / 视频号，体积最小。需要浏览器支持 WebCodecs（Chrome / Edge / Safari 新版）。':'MP4 (H.264): smallest files, ready for social feeds. Requires WebCodecs (recent Chrome / Edge / Safari).',
+      '实况照片（实验）：输出同名配对的 JPG + MOV（含 Apple 内容标识）。在 iPhone 上需把两个文件一起导入「照片」才可能识别为实况照片，效果取决于系统版本。':'Live Photo (experimental): exports a paired JPG + MOV with Apple content identifier. Import both into Photos on iPhone; recognition depends on iOS version.',
+      '快速解码已启用':'Fast decode enabled','（比逐帧 seek 快 5–10 倍）':' (5–10× faster than per-frame seek)',
+      '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍':'⚠ Per-frame seek decoding (slower). Convert to MP4 for 5–10× speed-up',
+      '⚠ 该编码不支持直读，将回退逐帧 seek 解码':'⚠ Codec not directly readable, falling back to per-frame seek',
+      '正在检测解码方式…':'Detecting decode path…','正在导出…':'Exporting…',
+      '不导出':'Skip'
+    },
+    'ja': {
+      '导入视频':'動画を読み込む','导出全部':'すべて書き出す','裁切':'トリミング','自由':'自由',
+      '居中':'中央','全画面':'全体','拖入视频，或点击选择文件':'動画をドロップ、またはクリックして選択',
+      '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'MP4 / MOV / WebM / MKV に対応。デコードとエンコードはすべてブラウザ内で行われ、',
+      '视频不会上传':'動画はアップロードされません','入点 I':'開始 I','出点 O':'終了 O','静音':'ミュート',
+      '在轨道上':'タイムライン上で','拖拽框选':'ドラッグして範囲を選択',
+      '片段 · 拖动片段左右边缘微调 ·':' · 端をドラッグで微調整 ·','删除选中':'選択を削除',
+      '悬停预览':'ホバープレビュー','片段':'クリップ','导出设置':'書き出し設定','结果':'結果',
+      '还没有片段':'クリップがありません','在下方时间轴上按住并拖拽即可框出第一段':'下のタイムラインを押したままドラッグすると最初のクリップを作成できます',
+      '均分':'均等分割','段':'個','应用':'適用','清空':'クリア','导出格式':'形式',
+      'GIF 动图':'GIF','动态 WebP（更小更清晰）':'アニメーション WebP（軽くて高画質）',
+      'APNG 无损动图':'APNG（可逆圧縮）','MP4 短视频（H.264）':'MP4 動画（H.264）',
+      'iPhone 实况照片（实验）':'iPhone ライブフォト（実験的）','帧率':'フレームレート','宽度':'幅',
+      '原始尺寸':'元のサイズ','颜色数':'色数','32 色':'32 色','64 色':'64 色',
+      '128 色':'128 色','256 色':'256 色','抖动':'ディザリング','变化区域':'変化領域',
+      '无限循环':'無限ループ','导出结果':'書き出し結果',
+      '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'クリップごとに 1 ファイル生成されます。個別ダウンロードも ZIP まとめも可能です。',
+      '打包下载全部 ZIP':'すべて ZIP でダウンロード',
+      '播放 / 暂停 (空格)':'再生 / 一時停止 (Space)','后退一帧 (←)':'1 フレーム戻る (←)','前进一帧 (→)':'1 フレーム進む (→)',
+      '把选中片段的起点设为当前时间 (I)':'選択クリップの開始を現在位置に (I)',
+      '把选中片段的终点设为当前时间 (O)':'選択クリップの終了を現在位置に (O)',
+      '渐变更平滑，体积略增':'グラデーションが滑らかに、サイズは少し増加',
+      '只编码与上一帧不同的像素，体积明显更小':'前フレームと異なる画素のみ符号化し、サイズを削減',
+      '关闭则只播一遍':'オフにすると 1 回だけ再生','预览这一段':'このクリップをプレビュー','删除':'削除',
+      '先选中一个片段':'先にクリップを選択してください','请选择视频文件':'動画ファイルを選択してください',
+      'GIF 兼容性最好，任何平台都能播；体积相对大，颜色最多 256 色。':'GIF はどこでも再生できますが、ファイルが大きく 256 色までです。',
+      '动画 WebP：体积通常只有 GIF 的 1/3，画质更好。微信、浏览器、安卓相册都支持，老版 iOS 可能需要转码。':'アニメーション WebP：GIF の約 1/3 のサイズで高画質。WeChat・ブラウザ・Android のアルバムに対応、古い iOS では変換が必要な場合があります。',
+      'APNG：逐帧无损，画质最好、支持半透明，但体积最大（适合短片段）。':'APNG：フレーム単位で可逆、半透明対応で最高画質ですがファイルは最大になります（短いクリップ向け）。',
+      'MP4（H.264）：可发朋友圈 / 微信 / 视频号，体积最小。需要浏览器支持 WebCodecs（Chrome / Edge / Safari 新版）。':'MP4（H.264）：最小サイズで SNS 向き。WebCodecs 対応ブラウザが必要です（新しい Chrome / Edge / Safari）。',
+      '实况照片（实验）：输出同名配对的 JPG + MOV（含 Apple 内容标识）。在 iPhone 上需把两个文件一起导入「照片」才可能识别为实况照片，效果取决于系统版本。':'ライブフォト（実験的）：同名の JPG + MOV を出力（Apple の識別子入り）。iPhone の「写真」に 2 ファイルをまとめて読み込むと認識される場合があります。',
+      '快速解码已启用':'高速デコード有効','（比逐帧 seek 快 5–10 倍）':'（フレーム単位シークより 5–10 倍高速）',
+      '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍':'⚠ フレーム単位シーク（低速）。MP4 に変換すると 5–10 倍速くなります',
+      '⚠ 该编码不支持直读，将回退逐帧 seek 解码':'⚠ このコーデックは直接読み取れないため、シーク方式に切り替えます',
+      '正在检测解码方式…':'デコード方式を判定中…','正在导出…':'書き出し中…'
+    },
+    'zh-TW': {
+      '导入视频':'匯入影片','导出全部':'匯出全部','裁切':'裁切','自由':'自由',
+      '居中':'置中','全画面':'全畫面','拖入视频，或点击选择文件':'拖入影片，或點擊選擇檔案',
+      '支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，':'支援 MP4 / MOV / WebM / MKV。全程在瀏覽器本機解碼與編碼，',
+      '视频不会上传':'影片不會上傳','入点 I':'入點 I','出点 O':'出點 O','静音':'靜音',
+      '在轨道上':'在軌道上','拖拽框选':'拖曳框選',
+      '片段 · 拖动片段左右边缘微调 ·':'片段 · 拖曳片段左右邊緣微調 ·','删除选中':'刪除選中',
+      '悬停预览':'懸停預覽','片段':'片段','导出设置':'匯出設定','结果':'結果',
+      '还没有片段':'還沒有片段','在下方时间轴上按住并拖拽即可框出第一段':'在下方時間軸上按住並拖曳即可框出第一段',
+      '均分':'均分','段':'段','应用':'套用','清空':'清除','导出格式':'匯出格式',
+      'GIF 动图':'GIF 動圖','动态 WebP（更小更清晰）':'動態 WebP（更小更清晰）',
+      'APNG 无损动图':'APNG 無損動圖','MP4 短视频（H.264）':'MP4 短影片（H.264）',
+      'iPhone 实况照片（实验）':'iPhone 實況照片（實驗）','帧率':'幀率','宽度':'寬度',
+      '原始尺寸':'原始尺寸','颜色数':'顏色數','32 色':'32 色','64 色':'64 色',
+      '128 色':'128 色','256 色':'256 色','抖动':'抖動','变化区域':'變化區域',
+      '无限循环':'無限循環','导出结果':'匯出結果',
+      '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'匯出後每段各產生一個檔案，可單獨下載或打包 ZIP。',
+      '打包下载全部 ZIP':'打包下載全部 ZIP',
+      '播放 / 暂停 (空格)':'播放 / 暫停 (空格)','后退一帧 (←)':'後退一幀 (←)','前进一帧 (→)':'前進一幀 (→)',
+      '把选中片段的起点设为当前时间 (I)':'把選中片段的起點設為目前時間 (I)',
+      '把选中片段的终点设为当前时间 (O)':'把選中片段的終點設為目前時間 (O)',
+      '渐变更平滑，体积略增':'漸層更平滑，體積略增',
+      '只编码与上一帧不同的像素，体积明显更小':'只編碼與上一幀不同的像素，體積明顯更小',
+      '关闭则只播一遍':'關閉則只播一遍','预览这一段':'預覽這一段','删除':'刪除',
+      '先选中一个片段':'先選中一個片段','请选择视频文件':'請選擇影片檔案',
+      'GIF 兼容性最好，任何平台都能播；体积相对大，颜色最多 256 色。':'GIF 相容性最好，任何平台都能播；體積相對大，顏色最多 256 色。',
+      '动画 WebP：体积通常只有 GIF 的 1/3，画质更好。微信、浏览器、安卓相册都支持，老版 iOS 可能需要转码。':'動畫 WebP：體積通常只有 GIF 的 1/3，畫質更好。微信、瀏覽器、Android 相簿都支援，舊版 iOS 可能需要轉檔。',
+      'APNG：逐帧无损，画质最好、支持半透明，但体积最大（适合短片段）。':'APNG：逐幀無損，畫質最好、支援半透明，但體積最大（適合短片段）。',
+      'MP4（H.264）：可发朋友圈 / 微信 / 视频号，体积最小。需要浏览器支持 WebCodecs（Chrome / Edge / Safari 新版）。':'MP4（H.264）：可發朋友圈 / 微信 / 視頻號，體積最小。需要瀏覽器支援 WebCodecs（新版 Chrome / Edge / Safari）。',
+      '实况照片（实验）：输出同名配对的 JPG + MOV（含 Apple 内容标识）。在 iPhone 上需把两个文件一起导入「照片」才可能识别为实况照片，效果取决于系统版本。':'實況照片（實驗）：輸出同名配對的 JPG + MOV（含 Apple 內容標識）。在 iPhone 上需把兩個檔案一起匯入「照片」才可能辨識為實況照片。',
+      '快速解码已启用':'快速解碼已啟用','（比逐帧 seek 快 5–10 倍）':'（比逐幀 seek 快 5–10 倍）',
+      '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍':'⚠ 逐幀 seek 解碼（較慢），轉成 MP4 可提速 5–10 倍',
+      '正在检测解码方式…':'正在偵測解碼方式…','正在导出…':'正在匯出…'
+    }
+  };
+
+  var RULES = {
+    'en': [
+      [/^(\d+) 段$/, '$1 clips'],
+      [/^片段 (\d+)\/(\d+) · 帧 (\d+)\/(\d+)$/, 'Clip $1/$2 · frame $3/$4'],
+      [/^正在编码片段 (\d+)\/(\d+)…$/, 'Encoding clip $1/$2…'],
+      [/^已均分为 (\d+) 段$/, 'Split into $1 clips'],
+      [/^已生成 (\d+) 个文件$/, 'Generated $1 files'],
+      [/^裁切 (\d+)×(\d+)$/, 'Crop $1×$2'],
+      [/(\d+) 帧 · /, '$1 frames · '],
+      [/^下载 (.+)$/, 'Download $1'],
+      [/^([\d.]+)s 总时长 · ([\d.]+)px\/s$/, '$1s total · $2px/s'],
+      [/^导出出错了：/, 'Export failed: ']
+    ],
+    'ja': [
+      [/^(\d+) 段$/, '$1 個のクリップ'],
+      [/^片段 (\d+)\/(\d+) · 帧 (\d+)\/(\d+)$/, 'クリップ $1/$2 · フレーム $3/$4'],
+      [/^正在编码片段 (\d+)\/(\d+)…$/, 'クリップ $1/$2 をエンコード中…'],
+      [/^已均分为 (\d+) 段$/, '$1 個に均等分割しました'],
+      [/^已生成 (\d+) 个文件$/, '$1 個のファイルを生成しました'],
+      [/^裁切 (\d+)×(\d+)$/, 'トリミング $1×$2'],
+      [/(\d+) 帧 · /, '$1 フレーム · '],
+      [/^下载 (.+)$/, '$1 をダウンロード'],
+      [/^([\d.]+)s 总时长 · ([\d.]+)px\/s$/, '$1 秒 · $2px/秒'],
+      [/^导出出错了：/, '書き出しエラー：']
+    ],
+    'zh-TW': [
+      [/^(\d+) 段$/, '$1 段'],
+      [/^正在编码片段 (\d+)\/(\d+)…$/, '正在編碼片段 $1/$2…'],
+      [/^已均分为 (\d+) 段$/, '已均分為 $1 段'],
+      [/^已生成 (\d+) 个文件$/, '已產生 $1 個檔案'],
+      [/^下载 (.+)$/, '下載 $1']
+    ]
+  };
+
+  var META = {
+    'zh-CN': {
+      title: 'ClipSnap 截影 · 快速剪辑视频片段生成动图',
+      desc: 'ClipSnap（截影）是一款快速剪辑视频片段生成动图的在线工具：在时间轴上框选多段视频，一次导出 GIF、动态 WebP、APNG、MP4 与 iPhone 实况照片。全程浏览器本地运算，视频不上传。'
+    },
+    'zh-TW': {
+      title: 'ClipSnap 截影 · 快速剪輯影片片段生成動圖',
+      desc: 'ClipSnap（截影）是一款快速剪輯影片片段生成動圖的線上工具：在時間軸上框選多段影片，一次匯出 GIF、動態 WebP、APNG、MP4 與 iPhone 實況照片。全程瀏覽器本機運算，影片不上傳。'
+    },
+    'en': {
+      title: 'ClipSnap · Turn video clips into animations, fast',
+      desc: 'ClipSnap is a browser tool that quickly cuts clips out of a video and exports them as GIF, animated WebP, APNG, MP4 or iPhone Live Photos. Everything runs locally — your video is never uploaded.'
+    },
+    'ja': {
+      title: 'ClipSnap · 動画クリップをすばやくアニメーションに',
+      desc: 'ClipSnap は動画からクリップを切り出し、GIF・アニメーション WebP・APNG・MP4・iPhone ライブフォトとして書き出すブラウザツールです。処理はすべてローカルで行われ、動画はアップロードされません。'
+    }
+  };
+
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
+  var origText = new WeakMap();   // textNode -> 原始中文
+  var origAttr = new WeakMap();   // element -> { attrName: 原始值 }
+  var ATTRS = ['title', 'placeholder'];
+
+  function tr(text, lang) {
+    if (lang === 'zh-CN' || !text) return text;
+    var dict = M[lang] || {};
+    var rules = RULES[lang] || [];
+    var lead = text.match(/^\s*/)[0], tail = text.match(/\s*$/)[0];
+    var core = text.trim();
+    if (!core) return text;
+    if (Object.prototype.hasOwnProperty.call(dict, core)) return lead + dict[core] + tail;
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i][0].test(core)) return lead + core.replace(rules[i][0], rules[i][1]) + tail;
+    }
+    return text;
+  }
+
+  function walkText(node, lang) {
+    if (!origText.has(node)) origText.set(node, node.nodeValue);
+    var raw = origText.get(node);
+    var out = tr(raw, lang);
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function walkAttrs(el, lang) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var name = ATTRS[i];
+      if (!el.hasAttribute || !el.hasAttribute(name)) continue;
+      var store = origAttr.get(el) || {};
+      if (!Object.prototype.hasOwnProperty.call(store, name)) store[name] = el.getAttribute(name);
+      origAttr.set(el, store);
+      var out = tr(store[name], lang);
+      if (el.getAttribute(name) !== out) el.setAttribute(name, out);
+    }
+  }
+
+  function walk(root, lang) {
+    if (!root) return;
+    if (root.nodeType === 3) { walkText(root, lang); return; }
+    if (root.nodeType !== 1) return;
+    if (SKIP[root.tagName]) return;
+    walkAttrs(root, lang);
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1 && SKIP[n.tagName]) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeType === 3) walkText(n, lang);
+      else walkAttrs(n, lang);
+    }
+  }
+
+  var current = 'zh-CN';
+
+  function apply(lang) {
+    current = lang;
+    document.documentElement.lang = lang;
+    walk(document.body, lang);
+    var m = META[lang] || META['zh-CN'];
+    document.title = m.title;
+    var d = document.querySelector('meta[name="description"]');
+    if (d) d.setAttribute('content', m.desc);
+    var og = document.querySelector('meta[property="og:title"]');
+    if (og) og.setAttribute('content', m.title);
+    var ogd = document.querySelector('meta[property="og:description"]');
+    if (ogd) ogd.setAttribute('content', m.desc);
+    try { localStorage.setItem('clipsnap.lang', lang); } catch (e) {}
+  }
+
+  // 动态内容兜底
+  var obs = new MutationObserver(function (muts) {
+    if (current === 'zh-CN') return;
+    for (var i = 0; i < muts.length; i++) {
+      var mu = muts[i];
+      if (mu.type === 'characterData') { walkText(mu.target, current); continue; }
+      for (var j = 0; j < mu.addedNodes.length; j++) walk(mu.addedNodes[j], current);
+    }
+  });
+
+  var sel = document.getElementById('langSel');
+  var saved = null;
+  try { saved = localStorage.getItem('clipsnap.lang'); } catch (e) {}
+  var initial = saved || (navigator.language || 'zh-CN');
+  if (!META[initial]) {
+    if (/^zh-(TW|HK|MO)/i.test(initial)) initial = 'zh-TW';
+    else if (/^zh/i.test(initial)) initial = 'zh-CN';
+    else if (/^ja/i.test(initial)) initial = 'ja';
+    else if (/^en/i.test(initial)) initial = 'en';
+    else initial = 'zh-CN';
+  }
+  if (sel) { sel.value = initial; sel.addEventListener('change', function () { apply(sel.value); }); }
+
+  obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+  apply(initial);
+
+  window.__i18n = { apply: apply, get lang() { return current; } };
 })();
 </script>
 </body>
