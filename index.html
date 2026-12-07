@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ClipSnap 撷帧 · 视频片段批量导出 GIF / 实况</title>
+<style>
+  :root{
+    --bg:#0b0d12;
+    --bg-soft:#12151c;
+    --panel:#161a22;
+    --panel-2:#1c212b;
+    --line:#262d3a;
+    --line-soft:#1f2531;
+    --text:#e8ecf3;
+    --muted:#8b95a8;
+    --accent:#ff8a3d;
+    --accent-2:#4ea1ff;
+    --danger:#ff5c5c;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 15% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  button{font-family:inherit;font-size:13px;cursor:pointer;border:none;background:none;color:inherit;}
+  button:disabled{cursor:not-allowed;opacity:.4;}
+  input,select{font-family:inherit;font-size:13px;color:var(--text);}
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:14px;
+    padding:12px 18px;
+    background:rgba(11,13,18,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .logo{
+    width:30px;height:30px;border-radius:9px;flex:none;
+    background:linear-gradient(140deg,var(--accent),#ff4d6d);
+    display:grid;place-items:center;
+    font-size:11px;font-weight:800;letter-spacing:.5px;color:#1a0c04;
+    box-shadow:0 4px 14px rgba(255,138,61,.28);
+  }
+  .brand h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px;white-space:nowrap;}
+  .brand h1 .cn{color:var(--muted,#8b93a1);font-weight:500;margin-left:2px;font-size:13px;}
+  .brand .ver{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;}
+  .head-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--text);
+    font-weight:550;
+    transition:.15s;
+    white-space:nowrap;
+  }
+  .btn:hover:not(:disabled){border-color:#3a4557;background:#222836;}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),#ff6a3d);
+    border-color:transparent;color:#1b0d04;font-weight:700;
+    box-shadow:0 6px 18px rgba(255,106,61,.25);
+  }
+  .btn.primary:hover:not(:disabled){filter:brightness(1.06);}
+  .btn.ghost{background:transparent;}
+
+  /* ---------- 布局 ---------- */
+  header{flex:none;}
+  main{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 372px;
+    gap:14px;
+    padding:12px 16px 14px;
+    align-items:stretch;
+    max-width:1560px;
+    width:100%;
+    margin:0 auto;
+    flex:1 1 auto;
+    min-height:0;
+    overflow:hidden;
+  }
+
+  .stage{
+    background:var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    min-height:0;min-width:0;
+  }
+
+  /* ---------- 视频区 ---------- */
+  .video-wrap{
+    position:relative;
+    background:#05070a;
+    flex:1 1 auto;
+    min-height:100px;
+    display:grid;place-items:center;
+    overflow:hidden;
+  }
+  .video-wrap.empty{min-height:100px;}
+  @media (max-height:620px){
+    .dz-sub{display:none;}
+    .dz-icon{font-size:26px;width:42px;height:42px;}
+  }
+  video{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+  }
+  /* ---------- 画面裁切 ---------- */
+  .crop-layer{position:absolute;z-index:12;display:none;pointer-events:none;overflow:hidden;}
+  .crop-box{
+    position:absolute;pointer-events:auto;cursor:move;touch-action:none;
+    border:1.5px solid rgba(255,255,255,.92);
+    box-shadow:0 0 0 9999px rgba(0,0,0,.58);
+  }
+  .crop-box::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    border:1px dashed rgba(0,0,0,.35);
+  }
+  .crop-thirds{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg,transparent 33.33%,rgba(255,255,255,.22) 33.33% 33.66%,transparent 33.66% 66.66%,rgba(255,255,255,.22) 66.66% 66.99%,transparent 66.99%),
+      linear-gradient(180deg,transparent 33.33%,rgba(255,255,255,.22) 33.33% 33.66%,transparent 33.66% 66.66%,rgba(255,255,255,.22) 66.66% 66.99%,transparent 66.99%);
+  }
+  .ch{
+    position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;
+    background:rgba(255,255,255,.95);border-radius:3px;
+    box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:auto;touch-action:none;
+  }
+  .ch.nw{left:0;top:0;cursor:nwse-resize;}
+  .ch.ne{left:100%;top:0;cursor:nesw-resize;}
+  .ch.sw{left:0;top:100%;cursor:nesw-resize;}
+  .ch.se{left:100%;top:100%;cursor:nwse-resize;}
+  .ch.n{left:50%;top:0;cursor:ns-resize;}
+  .ch.s{left:50%;top:100%;cursor:ns-resize;}
+  .ch.w{left:0;top:50%;cursor:ew-resize;}
+  .ch.e{left:100%;top:50%;cursor:ew-resize;}
+  .crop-box.locked .ch.n,.crop-box.locked .ch.s,
+  .crop-box.locked .ch.w,.crop-box.locked .ch.e{display:none;}
+  .crop-bar{
+    position:absolute;left:10px;top:10px;z-index:14;
+    display:none;align-items:center;gap:6px;flex-wrap:wrap;
+    max-width:calc(100% - 20px);
+    padding:6px 8px;border-radius:11px;
+    background:rgba(10,13,19,.76);backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .crop-opts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .crop-opts button{
+    font-size:11.5px;color:var(--muted);padding:3px 9px;border-radius:20px;
+    border:1px solid var(--line);background:transparent;transition:.15s;white-space:nowrap;
+  }
+  .crop-opts button:hover{color:var(--text);border-color:#3a4557;}
+  .crop-opts button.on{color:#ffb684;border-color:rgba(255,138,61,.5);background:rgba(255,138,61,.12);}
+  .crop-size{font-size:11px;color:#9aa5b8;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .crop-bar.dim{opacity:.22;transition:opacity .15s;}
+
+  .dropzone{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    text-align:center;padding:24px;
+    color:var(--muted);
+    cursor:pointer;
+    transition:.2s;
+    background:
+      radial-gradient(600px 300px at 50% 40%, rgba(255,138,61,.06), transparent 70%);
+  }
+  .dropzone.hide{display:none;}
+  .dropzone.drag{background:rgba(255,138,61,.07);}
+  .dz-icon{
+    width:54px;height:54px;border-radius:16px;
+    border:1px dashed #3c4557;
+    display:grid;place-items:center;font-size:22px;
+    color:var(--accent);
+  }
+  .dz-title{font-size:15px;color:var(--text);font-weight:600;}
+  .dz-sub{font-size:12px;max-width:320px;}
+  .dz-sub b{color:var(--accent);font-weight:600;}
+
+  /* ---------- 播放控制条 ---------- */
+  .controls{
+    flex:none;
+    display:flex;align-items:center;gap:6px;
+    padding:8px 12px;
+    border-bottom:1px solid var(--line-soft);
+    background:var(--bg-soft);
+    flex-wrap:wrap;
+  }
+  .icon-btn{
+    width:32px;height:32px;border-radius:8px;
+    display:grid;place-items:center;
+    color:var(--muted);
+    transition:.15s;
+  }
+  .icon-btn:hover:not(:disabled){background:#242b38;color:var(--text);}
+  .icon-btn.play{background:var(--accent);color:#1b0d04;}
+  .icon-btn.play:hover{background:#ffa165;color:#1b0d04;}
+  .timecode{
+    font-variant-numeric:tabular-nums;
+    font-size:12.5px;
+    color:var(--muted);
+    padding:0 4px;
+    letter-spacing:.3px;
+    white-space:nowrap;
+  }
+  .timecode b{color:var(--text);font-weight:600;}
+  .ctrl-sep{width:1px;height:18px;background:var(--line);margin:0 4px;}
+  .mark-btn{
+    font-size:12px;padding:5px 10px;border-radius:7px;
+    border:1px solid var(--line);color:var(--muted);
+  }
+  .mark-btn:hover:not(:disabled){color:var(--text);border-color:#3a4557;}
+  .ctrl-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+
+  /* ---------- 时间轴 ---------- */
+  .timeline{flex:none;padding:5px 12px 9px;background:var(--bg-soft);}
+  .ruler{height:18px;position:relative;overflow:hidden;cursor:pointer;}
+  #rulerCanvas{width:100%;height:18px;display:block;}
+  .track{
+    position:relative;height:78px;
+    background:
+      repeating-linear-gradient(90deg, #131822 0 1px, transparent 1px 10%),
+      #0e121a;
+    border:1px solid var(--line-soft);
+    border-radius:10px;
+    overflow:hidden;
+    cursor:crosshair;
+    touch-action:none;
+  }
+  .track.drop-target{border-color:var(--accent);}
+  .seg{
+    position:absolute;top:6px;bottom:6px;
+    border-radius:7px;
+    border:1px solid;
+    cursor:grab;
+    overflow:hidden;
+    display:flex;align-items:flex-end;
+    padding:4px 6px;
+    min-width:2px;
+    transition:filter .12s;
+  }
+  .seg:hover{filter:brightness(1.18);}
+  .seg .seg-label{
+    font-size:10.5px;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    opacity:.95;pointer-events:none;
+  }
+  .seg.active{box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 18px rgba(255,138,61,.35);z-index:3;}
+  .seg .handle{
+    position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;
+    background:rgba(255,255,255,.16);
+  }
+  .seg .handle.l{left:0;border-radius:6px 0 0 6px;}
+  .seg .handle.r{right:0;border-radius:0 6px 6px 0;}
+  .playhead{
+    position:absolute;top:0;bottom:0;width:2px;
+    background:#fff;
+    box-shadow:0 0 10px rgba(255,255,255,.6);
+    pointer-events:none;z-index:4;
+  }
+  .playhead::before{
+    content:"";position:absolute;top:-1px;left:-4px;
+    border-left:5px solid transparent;border-right:5px solid transparent;
+    border-top:6px solid #fff;
+  }
+  .tl-hint{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:#6d7789;margin-top:8px;gap:10px;flex-wrap:wrap;
+  }
+  kbd{
+    background:#212836;border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:4px;padding:0 4px;font-size:10.5px;color:var(--muted);
+    font-family:inherit;
+  }
+
+  /* ---------- 侧栏 ---------- */
+  .side{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;}
+  .side .card{flex:none;}
+  .side .card-segs{flex:1 1 auto;min-height:118px;display:flex;flex-direction:column;}
+  .side .card-segs .seg-list{flex:1 1 auto;min-height:0;max-height:none;}
+  .side .card-res{flex:0 1 auto;min-height:86px;display:flex;flex-direction:column;}
+  .side .card-res .results{flex:1 1 auto;min-height:0;overflow:auto;}
+
+  /* 侧栏标签（仅窄屏显示） */
+  .side-tabs{display:none;gap:6px;flex:none;}
+  .side-tabs button{
+    flex:1 1 0;padding:8px 6px;border-radius:9px;font-size:12.5px;font-weight:550;
+    color:var(--muted);border:1px solid var(--line);background:var(--panel);
+  }
+  .side-tabs button.on{color:#1b0d04;background:linear-gradient(135deg,var(--accent),#ff6a3d);border-color:transparent;}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:13px;
+    min-height:0;
+  }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-bottom:12px;
+  }
+  .card-head h2{
+    font-size:12px;margin:0;font-weight:700;
+    letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
+  }
+  .card-head .count{
+    font-size:11px;color:var(--muted);
+    background:#202733;border-radius:20px;padding:2px 8px;
+  }
+
+  /* 设置项 */
+  .field{margin-bottom:9px;}
+  .field.inline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .field.inline .field-label{margin-bottom:0;}
+  .field.inline select{width:152px;flex:none;padding:7px 10px;}
+  .field:last-child{margin-bottom:0;}
+  .field-label{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;color:var(--muted);margin-bottom:6px;gap:8px;
+  }
+  .field-label b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+  select{
+    width:100%;padding:8px 10px;border-radius:8px;
+    background:#10151d;border:1px solid var(--line);
+    outline:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#7b869b 50%),linear-gradient(135deg,#7b869b 50%,transparent 50%);
+    background-position:calc(100% - 16px) 52%, calc(100% - 11px) 52%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  select:focus{border-color:var(--accent);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .row3 select{padding:7px 8px;font-size:12.5px;background-position:calc(100% - 13px) 52%, calc(100% - 8px) 52%;}
+  .row3 .field-label{font-size:11.5px;margin-bottom:5px;}
+  .switch-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:2px;}
+  .switch-grid .switch{border-top:1px dashed var(--line-soft);}
+  .switch-grid .switch span{font-size:12px;white-space:nowrap;}
+  .switch-grid .switch.span2{grid-column:1/-1;}
+  .split-row{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    padding:2px 0;
+  }
+  .split-label{font-size:12px;color:var(--muted);}
+  .num-input{
+    width:52px;padding:6px 8px;border-radius:7px;text-align:center;
+    background:#10151d;border:1px solid var(--line);
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield;
+  }
+  .num-input::-webkit-outer-spin-button,.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .num-input:focus{outline:none;border-color:var(--accent);}
+  .split-row .btn{padding:6px 11px;}
+  .switch{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:5px 0;border-top:1px dashed var(--line-soft);
+    font-size:12.5px;color:var(--text);gap:10px;
+  }
+  .switch:first-of-type{border-top:none;}
+  .switch small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;line-height:1.35;}
+  .sw{
+    width:38px;height:22px;border-radius:20px;background:#2a3140;flex:none;
+    position:relative;transition:.18s;cursor:pointer;
+  }
+  .sw::after{
+    content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;
+    border-radius:50%;background:#8b95a8;transition:.18s;
+  }
+  .sw.on{background:rgba(255,138,61,.28);}
+  .sw.on::after{left:18px;background:var(--accent);}
+
+  /* 片段列表 */
+  .seg-list{display:flex;flex-direction:column;gap:6px;max-height:290px;overflow:auto;}
+  .seg-empty{
+    text-align:center;color:#6d7789;font-size:12px;padding:18px 10px;
+    border:1px dashed var(--line);border-radius:9px;line-height:1.7;
+  }
+  .seg-item{
+    display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
+    align-items:center;gap:8px;
+    padding:7px 8px;border-radius:9px;
+    border:1px solid var(--line-soft);
+    background:#12161e;
+    cursor:pointer;
+    transition:.13s;
+  }
+  .seg-item:hover{background:#171c26;border-color:#313b4d;}
+  .seg-item.active{border-color:var(--accent);background:rgba(255,138,61,.07);}
+  .seg-item .dot{width:8px;height:8px;border-radius:3px;flex:none;}
+  .seg-item .num{
+    font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;width:14px;
+  }
+  .seg-item .times{
+    display:flex;align-items:center;gap:4px;font-size:12px;
+    font-variant-numeric:tabular-nums;color:var(--text);
+  }
+  .seg-item .times span{color:#5d6678;}
+  .seg-item .times input{
+    width:56px;background:#0d1117;border:1px solid transparent;border-radius:5px;
+    padding:2px 4px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center;
+    transition:.12s;
+  }
+  .seg-item .times input:hover{border-color:var(--line);}
+  .seg-item .times input:focus{outline:none;border-color:var(--accent-2);background:#0a0e14;}
+  .mini-btn{
+    width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+    color:#7b869b;font-size:13px;
+  }
+  .mini-btn:hover{background:#242b38;color:var(--text);}
+  .mini-btn.del:hover{background:rgba(255,92,92,.16);color:var(--danger);}
+  .seg-dur{font-size:10.5px;color:#66718a;justify-self:end;}
+
+  /* 导出区 */
+  .export-bar{display:flex;flex-direction:column;gap:8px;}
+  .progress{
+    height:5px;border-radius:5px;background:#202733;overflow:hidden;display:none;
+  }
+  .progress.on{display:block;}
+  .progress i{
+    display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,var(--accent),#ffd166);
+    transition:width .18s;
+  }
+  .progress-text{font-size:11.5px;color:var(--muted);display:none;}
+  .progress-text.on{display:block;}
+
+  .results{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+  .res-item{
+    display:grid;grid-template-columns:92px 1fr;gap:10px;
+    padding:8px;border-radius:9px;background:#12161e;border:1px solid var(--line-soft);
+  }
+  .res-item img,.res-item video{
+    width:92px;height:64px;object-fit:contain;border-radius:6px;background:
+      repeating-conic-gradient(#1b212c 0 25%, #151a23 0 50%) 0 0/12px 12px;
+  }
+  .res-meta{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;}
+  .res-name{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .res-sub{font-size:11px;color:var(--muted);}
+  .res-actions{display:flex;gap:8px;margin-top:2px;}
+  .res-actions a{
+    font-size:11.5px;color:var(--accent-2);text-decoration:none;
+    border:1px solid #2d3a4e;border-radius:6px;padding:2px 7px;
+  }
+  .res-actions a:hover{background:#1b2431;}
+
+  .foot-note{font-size:11px;color:#5d6678;line-height:1.5;}
+  .foot-note code{background:#1a202b;padding:1px 5px;border-radius:4px;color:#8d99ac;}
+
+  .track-wrap{position:relative;}
+  .prev-video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;}
+  .hover-prev{
+    position:absolute;bottom:calc(100% + 8px);left:0;
+    z-index:25;pointer-events:none;
+    background:#0c1016;border:1px solid #3d4859;border-radius:9px;
+    padding:4px 4px 1px;
+    box-shadow:0 14px 30px rgba(0,0,0,.6);
+    opacity:0;transform:translateY(5px);
+    transition:opacity .12s ease, transform .12s ease;
+  }
+  .hover-prev.on{opacity:1;transform:translateY(0);}
+  .hover-prev canvas{display:block;border-radius:5px;background:#000;}
+  .hp-time{
+    display:block;text-align:center;font-size:10.5px;color:#9aa5b8;
+    padding:3px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:.3px;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:20px;
+    padding:3px 10px;transition:.15s;
+  }
+  .chip i{width:6px;height:6px;border-radius:50%;background:#4b5566;transition:.15s;}
+  .chip:hover{border-color:#3a4557;color:var(--text);}
+  .chip.on{color:#ffb684;border-color:rgba(255,138,61,.5);background:rgba(255,138,61,.09);}
+  .chip.on i{background:var(--accent);box-shadow:0 0 8px rgba(255,138,61,.8);}
+
+  /* ---------- 窄屏 ---------- */
+  @media (hover:none){
+    #btnHover{display:none;}
+    .hover-prev{display:none;}
+  }
+
+  @media (max-width:1080px){
+    main{grid-template-columns:minmax(0,1fr) 320px;gap:11px;padding:10px 12px 12px;}
+  }
+
+  @media (max-width:900px){
+    .crop-bar{
+      left:6px;right:6px;top:auto;bottom:6px;padding:5px 6px;gap:5px;
+      max-width:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none;
+    }
+    .crop-bar::-webkit-scrollbar{display:none;}
+    .crop-bar .chip{flex:none;white-space:nowrap;padding:2px 9px;font-size:11px;}
+    .crop-opts{flex-wrap:nowrap;gap:4px;flex:none;}
+    .crop-opts button{padding:2px 8px;font-size:11px;white-space:nowrap;}
+    .crop-size{display:none;}
+    .ch{width:16px;height:16px;margin:-8px 0 0 -8px;}
+    main{
+      grid-template-columns:minmax(0,1fr);
+      grid-template-rows:minmax(120px,1fr) auto;
+      gap:8px;padding:8px 10px 10px;
+    }
+    .side{
+      height:min(38dvh,326px);
+      overflow:hidden;gap:8px;padding-right:0;
+    }
+    .side-tabs{display:flex;}
+    .side .card{display:none;}
+    .side .card.act{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;}
+    .side .card.act .seg-list,
+    .side .card.act .results{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;}
+    .track{height:62px;}
+    .timeline{padding:4px 8px 7px;}
+    .tl-hint{font-size:11px;}
+  }
+
+  @media (max-width:900px) and (max-height:700px){
+    .side{height:min(34dvh,272px);}
+    #formatHint{display:none;}
+    .switch{padding:4px 0;}
+  }
+
+  @media (max-width:520px){
+    #btnStepBack,#btnStepFwd,.ctrl-sep{display:none;}
+    .controls{padding:6px 8px;gap:5px;}
+    .timecode{font-size:11.5px;}
+  }
+
+  @media (max-width:600px){
+    header{padding:9px 12px;gap:8px;}
+    .brand{gap:8px;}
+    .brand h1{font-size:14px;}
+    .brand .ver{display:none;}
+    .btn{padding:7px 11px;font-size:12.5px;}
+    .head-actions{gap:6px;}
+    .controls{padding:7px 9px;gap:4px;}
+    .timeline{padding:5px 9px 10px;}
+    .mark-btn{padding:5px 8px;font-size:11.5px;}
+    .tl-hint kbd,.tl-hint span.hint-main{display:none;}
+    .card{padding:12px;}
+    .dz-title{font-size:14px;}
+    .seg-item .times input{width:50px;}
+  }
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-thumb{background:#2a3140;border-radius:9px;border:2px solid var(--panel);}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:#1e242f;border:1px solid var(--line);color:var(--text);
+    padding:9px 16px;border-radius:10px;font-size:12.5px;
+    opacity:0;pointer-events:none;transition:.22s;z-index:99;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">CS</div>
+    <h1>ClipSnap <span class="cn">撷帧</span></h1>
+    <span class="ver">v1.5.3</span>
+  </div>
+  <div class="head-actions">
+    <button class="btn ghost" id="btnPickFile">导入视频</button>
+    <button class="btn primary" id="btnExportAll" disabled>导出全部</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 视频 + 时间轴 ===== -->
+  <section class="stage">
+    <div class="video-wrap empty" id="videoWrap">
+      <video id="video" playsinline muted></video>
+      <video id="prevVideo" class="prev-video" playsinline muted preload="auto"></video>
+      <div class="crop-layer" id="cropLayer">
+        <div class="crop-box" id="cropBox">
+          <div class="crop-thirds"></div>
+          <i class="ch nw" data-h="nw"></i><i class="ch n" data-h="n"></i><i class="ch ne" data-h="ne"></i>
+          <i class="ch w" data-h="w"></i><i class="ch e" data-h="e"></i>
+          <i class="ch sw" data-h="sw"></i><i class="ch s" data-h="s"></i><i class="ch se" data-h="se"></i>
+        </div>
+      </div>
+      <div class="crop-bar" id="cropBar">
+        <button class="chip" id="btnCrop"><i></i>裁切</button>
+        <div class="crop-opts" id="cropOpts">
+          <button data-r="free" class="on">自由</button>
+          <button data-r="1:1">1:1</button>
+          <button data-r="16:9">16:9</button>
+          <button data-r="9:16">9:16</button>
+          <button data-r="4:3">4:3</button>
+          <button data-r="3:4">3:4</button>
+          <button id="btnCropCenter">居中</button>
+          <button id="btnCropReset">全画面</button>
+          <span class="crop-size" id="cropSize"></span>
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">＋</div>
+        <div class="dz-title">拖入视频，或点击选择文件</div>
+        <div class="dz-sub">支持 MP4 / MOV / WebM / MKV。全程在浏览器本地解码与编码，<b>视频不会上传</b>。</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="icon-btn play" id="btnPlay" disabled title="播放 / 暂停 (空格)">▶</button>
+      <div class="timecode"><b id="tcNow">00:00.00</b> / <span id="tcTotal">00:00.00</span></div>
+      <div class="ctrl-sep"></div>
+      <button class="icon-btn" id="btnStepBack" disabled title="后退一帧 (←)">◀|</button>
+      <button class="icon-btn" id="btnStepFwd" disabled title="前进一帧 (→)">|▶</button>
+      <div class="ctrl-sep"></div>
+      <button class="mark-btn" id="btnSetIn" disabled title="把选中片段的起点设为当前时间 (I)">入点 I</button>
+      <button class="mark-btn" id="btnSetOut" disabled title="把选中片段的终点设为当前时间 (O)">出点 O</button>
+      <div class="ctrl-right">
+        <label class="timecode" style="cursor:pointer;gap:4px;display:flex;align-items:center;">
+          <input type="checkbox" id="chkMute" checked style="accent-color:var(--accent)"> 静音
+        </label>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="ruler" id="ruler"><canvas id="rulerCanvas"></canvas></div>
+      <div class="track-wrap" id="trackWrap">
+        <div class="track" id="track">
+          <div id="segLayer"></div>
+          <div class="playhead" id="playhead" style="left:0"></div>
+        </div>
+        <div class="hover-prev" id="hoverPrev">
+          <canvas id="hoverCanvas"></canvas>
+          <span class="hp-time" id="hoverTime">00:00.00</span>
+        </div>
+      </div>
+      <div class="tl-hint">
+        <span class="hint-main">在轨道上<b style="color:#98a3b6">拖拽框选</b>片段 · 拖动片段左右边缘微调 · <kbd>Del</kbd> 删除选中</span>
+        <button class="chip on" id="btnHover"><i></i>悬停预览</button>
+        <span id="zoomInfo"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 侧栏 ===== -->
+  <aside class="side" id="side">
+    <div class="side-tabs" id="sideTabs">
+      <button class="on" data-tab="segs">片段</button>
+      <button data-tab="set">导出设置</button>
+      <button data-tab="res">结果</button>
+    </div>
+    <div class="card card-segs act" data-card="segs">
+      <div class="card-head">
+        <h2>片段</h2>
+        <span class="count" id="segCount">0 段</span>
+      </div>
+      <div class="seg-list" id="segList">
+        <div class="seg-empty">还没有片段<br>在下方时间轴上按住并拖拽即可框出第一段</div>
+      </div>
+      <div class="export-bar" style="margin-top:10px">
+        <div class="split-row">
+          <span class="split-label">均分</span>
+          <input id="splitCount" class="num-input" type="number" min="2" max="40" step="1" value="4">
+          <span class="split-label">段</span>
+          <button class="btn ghost" id="btnEvenSplit" disabled>应用</button>
+          <button class="btn ghost" id="btnClearAll" disabled style="margin-left:auto">清空</button>
+        </div>
+        <div class="progress" id="progress"><i id="progressInner"></i></div>
+        <div class="progress-text" id="progressText"></div>
+      </div>
+    </div>
+
+    <div class="card card-set" data-card="set">
+      <div class="card-head"><h2>导出设置</h2></div>
+      <div class="field">
+        <div class="field-label">导出格式 <b id="lblFormat">GIF 动图</b></div>
+        <select id="selFormat">
+          <option value="gif" selected>GIF 动图</option>
+          <option value="webp">动态 WebP（更小更清晰）</option>
+          <option value="apng">APNG 无损动图</option>
+          <option value="mp4">MP4 短视频（H.264）</option>
+          <option value="live">iPhone 实况照片（实验）</option>
+        </select>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <div class="field-label">帧率 <b id="lblFps">12</b></div>
+          <select id="selFps">
+            <option value="6">6 fps</option>
+            <option value="8">8 fps</option>
+            <option value="10">10 fps</option>
+            <option value="12" selected>12 fps</option>
+            <option value="15">15 fps</option>
+            <option value="20">20 fps</option>
+            <option value="24">24 fps</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">宽度 <b id="lblWidth">400px</b></div>
+          <select id="selWidth">
+            <option value="0">原始尺寸</option>
+            <option value="640">640px</option>
+            <option value="480">480px</option>
+            <option value="400" selected>400px</option>
+            <option value="320">320px</option>
+            <option value="240">240px</option>
+            <option value="160">160px</option>
+          </select>
+        </div>
+        <div class="field for-gif">
+          <div class="field-label">颜色数 <b id="lblColors">128</b></div>
+          <select id="selColors">
+            <option value="32">32 色</option>
+            <option value="64">64 色</option>
+            <option value="128" selected>128 色</option>
+            <option value="256">256 色</option>
+          </select>
+        </div>
+      </div>
+      <div class="switch-grid">
+        <div class="switch for-gif">
+          <span title="渐变更平滑，体积略增">抖动</span>
+          <div class="sw on" id="swDither" data-key="dither"></div>
+        </div>
+        <div class="switch for-gif">
+          <span title="只编码与上一帧不同的像素，体积明显更小">变化区域</span>
+          <div class="sw on" id="swOpt" data-key="optimize"></div>
+        </div>
+        <div class="switch for-anim span2">
+          <span title="关闭则只播一遍">无限循环</span>
+          <div class="sw on" id="swLoop" data-key="loop"></div>
+        </div>
+      </div>
+      <div class="foot-note" id="formatHint" style="margin-top:10px"></div>
+      <div class="foot-note" id="fastNote" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card card-res" data-card="res">
+      <div class="card-head">
+        <h2>导出结果</h2>
+        <span class="count" id="resCount">0</span>
+      </div>
+      <div class="results" id="results">
+        <div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>
+      </div>
+      <div style="margin-top:10px;display:none" id="zipWrap">
+        <button class="btn primary" id="btnZip" style="width:100%;justify-content:center">打包下载全部 ZIP</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="video/*" style="display:none">
+
+<script src="./version.js"></script>
+<script>
+/* ===== GIF 编码核心（纯 JS，无依赖） ===== */
+(function (root) {
+  'use strict';
+
+  /* ---- 中位切分量化 ---- */
+  function buildHistogram(rgba) {
+    const hist = new Uint32Array(32768);
+    const sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    const n = rgba.length >> 2;
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+      const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      hist[k]++; sr[k] += r; sg[k] += g; sb[k] += b;
+    }
+    return { hist, sr, sg, sb };
+  }
+
+  function makeBox(items, hist) {
+    let count = 0, minR = 31, minG = 31, minB = 31, maxR = 0, maxG = 0, maxB = 0;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i], r = it >> 10, g = (it >> 5) & 31, b = it & 31;
+      count += hist[it];
+      if (r < minR) minR = r; if (r > maxR) maxR = r;
+      if (g < minG) minG = g; if (g > maxG) maxG = g;
+      if (b < minB) minB = b; if (b > maxB) maxB = b;
+    }
+    return { items, count, minR, maxR, minG, maxG, minB, maxB };
+  }
+
+  function medianCut(hist, maxColors, sr, sg, sb) {
+    const occupied = [];
+    for (let i = 0; i < 32768; i++) if (hist[i]) occupied.push(i);
+    if (!occupied.length) return [[0, 0, 0]];
+    let boxes = [makeBox(occupied, hist)];
+    while (boxes.length < maxColors) {
+      let bi = -1, best = -1;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (b.items.length < 2) continue;
+        const span = Math.max(b.maxR - b.minR, b.maxG - b.minG, b.maxB - b.minB) + 1;
+        const score = b.count * span;
+        if (score > best) { best = score; bi = i; }
+      }
+      if (bi < 0) break;
+      const b = boxes[bi];
+      const dr = b.maxR - b.minR, dg = b.maxG - b.minG, db = b.maxB - b.minB;
+      const shift = dr >= dg && dr >= db ? 10 : (dg >= db ? 5 : 0);
+      b.items.sort((x, y) => ((x >> shift) & 31) - ((y >> shift) & 31));
+      let total = 0;
+      for (let i = 0; i < b.items.length; i++) total += hist[b.items[i]];
+      let acc = 0, cut = 1;
+      for (let i = 0; i < b.items.length - 1; i++) {
+        acc += hist[b.items[i]];
+        if (acc >= total / 2) { cut = i + 1; break; }
+      }
+      if (cut < 1) cut = 1;
+      if (cut > b.items.length - 1) cut = b.items.length - 1;
+      const left = b.items.slice(0, cut), right = b.items.slice(cut);
+      boxes.splice(bi, 1, makeBox(left, hist), makeBox(right, hist));
+    }
+    return boxes.map((b) => {
+      let r = 0, g = 0, bl = 0, t = 0;
+      for (let i = 0; i < b.items.length; i++) {
+        const it = b.items[i];
+        if (sr) { r += sr[it]; g += sg[it]; bl += sb[it]; }
+        else { const w = hist[it]; r += ((it >> 10) * 8 + 4) * w; g += (((it >> 5) & 31) * 8 + 4) * w; bl += ((it & 31) * 8 + 4) * w; }
+        t += hist[it];
+      }
+      if (!t) return [0, 0, 0];
+      return [Math.round(r / t), Math.round(g / t), Math.round(bl / t)];
+    });
+  }
+
+  /* ---- 像素 -> 调色板索引（可选 Floyd–Steinberg 抖动） ---- */
+  function mapFrame(rgba, w, h, palette, dither) {
+    const idx = new Uint8Array(w * h);
+    const n = palette.length;
+    const cache = new Int16Array(32768).fill(-1);
+    const pr = new Uint8Array(n), pg = new Uint8Array(n), pb = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { pr[i] = palette[i][0]; pg[i] = palette[i][1]; pb[i] = palette[i][2]; }
+
+    function nearest(r, g, b) {
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      const hit = cache[key];
+      if (hit >= 0) return hit;
+      let bi = 0, bd = Infinity;
+      for (let i = 0; i < n; i++) {
+        const dr = r - pr[i], dg = g - pg[i], db = b - pb[i];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bd) { bd = d; bi = i; if (d === 0) break; }
+      }
+      cache[key] = bi;
+      return bi;
+    }
+
+    if (!dither) {
+      for (let i = 0, p = 0; i < idx.length; i++, p += 4) {
+        idx[i] = nearest(rgba[p], rgba[p + 1], rgba[p + 2]);
+      }
+      return idx;
+    }
+
+    const errR = new Float32Array(w + 2), errG = new Float32Array(w + 2), errB = new Float32Array(w + 2);
+    const nxR = new Float32Array(w + 2), nxG = new Float32Array(w + 2), nxB = new Float32Array(w + 2);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = (y * w + x) << 2;
+        const r = clamp255(rgba[p] + errR[x + 1]);
+        const g = clamp255(rgba[p + 1] + errG[x + 1]);
+        const b = clamp255(rgba[p + 2] + errB[x + 1]);
+        const i = nearest(r, g, b);
+        idx[y * w + x] = i;
+        const er = r - pr[i], eg = g - pg[i], eb = b - pb[i];
+        errR[x + 2] += er * 0.4375; errG[x + 2] += eg * 0.4375; errB[x + 2] += eb * 0.4375;
+        nxR[x] += er * 0.1875; nxG[x] += eg * 0.1875; nxB[x] += eb * 0.1875;
+        nxR[x + 1] += er * 0.3125; nxG[x + 1] += eg * 0.3125; nxB[x + 1] += eb * 0.3125;
+        nxR[x + 2] += er * 0.0625; nxG[x + 2] += eg * 0.0625; nxB[x + 2] += eb * 0.0625;
+      }
+      errR.set(nxR); errG.set(nxG); errB.set(nxB);
+      nxR.fill(0); nxG.fill(0); nxB.fill(0);
+      errR[0] = errR[w + 1] = 0; errG[0] = errG[w + 1] = 0; errB[0] = errB[w + 1] = 0;
+    }
+    return idx;
+  }
+
+  function clamp255(v) { return v < 0 ? 0 : v > 255 ? 255 : v | 0; }
+
+  /* ---- LZW ---- */
+  function lzwEncode(indices, minCodeSize) {
+    const clearCode = 1 << minCodeSize;
+    const eoiCode = clearCode + 1;
+    let codeSize = minCodeSize + 1;
+    let nextCode = eoiCode + 1;
+    const out = [];
+    let bitBuf = 0, bitCnt = 0;
+    function write(code) {
+      bitBuf |= code << bitCnt;
+      bitCnt += codeSize;
+      while (bitCnt >= 8) { out.push(bitBuf & 0xff); bitBuf >>>= 8; bitCnt -= 8; }
+    }
+    const dict = new Map();
+    write(clearCode);
+    let prefix = indices[0];
+    for (let i = 1; i < indices.length; i++) {
+      const k = indices[i];
+      const key = (prefix << 8) | k;
+      const found = dict.get(key);
+      if (found !== undefined) { prefix = found; continue; }
+      write(prefix);
+      if (nextCode === 4096) {
+        write(clearCode);
+        dict.clear();
+        nextCode = eoiCode + 1;
+        codeSize = minCodeSize + 1;
+      } else {
+        if (nextCode >= (1 << codeSize) && codeSize < 12) codeSize++;
+        dict.set(key, nextCode++);
+      }
+      prefix = k;
+    }
+    write(prefix);
+    write(eoiCode);
+    if (bitCnt > 0) out.push(bitBuf & 0xff);
+    return out;
+  }
+
+  /* ---- GIF 写入器 ---- */
+  function GifEncoder(width, height, opts) {
+    opts = opts || {};
+    this.w = width;
+    this.h = height;
+    this.parts = [];
+    this.prevRGB = new Uint8Array(width * height * 3);
+    this.hasPrev = false;
+    this.frameCount = 0;
+    this.lastDelayOffset = -1;
+    this.totalBytes = 0;
+    this._pushStr('GIF89a');
+    this._pushU16(width);
+    this._pushU16(height);
+    this._pushByte(0x70); // 无全局色表
+    this._pushByte(0);
+    this._pushByte(0);
+    if (opts.loop !== false) {
+      this._pushByte(0x21); this._pushByte(0xff); this._pushByte(0x0b);
+      this._pushStr('NETSCAPE2.0');
+      this._pushByte(3); this._pushByte(1);
+      this._pushU16(opts.loop || 0);
+      this._pushByte(0);
+    }
+  }
+
+  GifEncoder.prototype._write = function (arrOrByte) {
+    if (typeof arrOrByte === 'number') { this.parts.push([arrOrByte]); this.totalBytes += 1; }
+    else { this.parts.push(arrOrByte); this.totalBytes += arrOrByte.length; }
+  };
+  GifEncoder.prototype._pushStr = function (s) {
+    const a = new Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    this._write(a);
+  };
+  GifEncoder.prototype._pushByte = function (b) { this._write(b & 0xff); };
+  GifEncoder.prototype._pushU16 = function (v) { this._write([v & 0xff, (v >> 8) & 0xff]); };
+
+  /**
+   * 追加一帧
+   * @param rgba Uint8ClampedArray 全帧 RGBA
+   * @param opts {delayCs, colors, dither, optimize}
+   */
+  GifEncoder.prototype.addFrame = function (rgba, opts) {
+    const w = this.w, h = this.h;
+    const colors = Math.max(2, Math.min(256, opts.colors || 256));
+    const optimize = !!opts.optimize && this.hasPrev;
+    const maxColors = optimize ? Math.max(2, colors - 1) : colors;
+    const hsum = buildHistogram(rgba);
+    const hist = hsum.hist;
+    const palette = medianCut(hist, maxColors, hsum.sr, hsum.sg, hsum.sb);
+    const idx = mapFrame(rgba, w, h, palette, !!opts.dither);
+
+    // 未变化像素 -> 透明索引
+    const transIndex = palette.length;
+    let left = w, top = h, right = -1, bottom = -1;
+    const prev = this.prevRGB;
+    const fullRGB = new Uint8Array(w * h * 3);
+    for (let y = 0, i = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, i++) {
+        const pi = idx[i], p3 = i * 3;
+        const r = palette[pi][0], g = palette[pi][1], b = palette[pi][2];
+        fullRGB[p3] = r; fullRGB[p3 + 1] = g; fullRGB[p3 + 2] = b;
+        if (this.hasPrev && prev[p3] === r && prev[p3 + 1] === g && prev[p3 + 2] === b) {
+          idx[i] = transIndex;
+        } else {
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          if (y > bottom) bottom = y;
+        }
+      }
+    }
+    this.prevRGB = fullRGB;
+    const changed = right >= 0;
+
+    if (!changed && this.hasPrev) {
+      // 完全相同的帧：延长上一帧延时
+      this._patchDelay(this.lastDelayOffset, this._getDelay(this.lastDelayOffset) + (opts.delayCs || 4));
+      return false;
+    }
+    if (!changed) { left = 0; top = 0; right = w - 1; bottom = h - 1; }
+
+    const fw = right - left + 1, fh = bottom - top + 1;
+    const useTrans = this.hasPrev && optimize;
+    const needPal = useTrans ? palette.length + 1 : palette.length;
+    let sizeBits = 1;
+    while ((1 << (sizeBits + 1)) < needPal) sizeBits++;
+    if (sizeBits > 7) sizeBits = 7;
+    const tableSize = 1 << (sizeBits + 1);
+
+    // 图形控制扩展
+    this._pushByte(0x21); this._pushByte(0xf9); this._pushByte(4);
+    this._pushByte(0x04 | (useTrans ? 1 : 0));
+    this.lastDelayOffset = this.totalBytes;
+    this._pushU16(opts.delayCs || 4);
+    this._pushByte(useTrans ? transIndex : 0);
+    this._pushByte(0);
+
+    // 图像描述符
+    this._pushByte(0x2c);
+    this._pushU16(left); this._pushU16(top);
+    this._pushU16(fw); this._pushU16(fh);
+    this._pushByte(0x80 | sizeBits);
+
+    // 局部色表
+    const table = new Array(tableSize * 3).fill(0);
+    for (let i = 0; i < palette.length; i++) {
+      table[i * 3] = palette[i][0]; table[i * 3 + 1] = palette[i][1]; table[i * 3 + 2] = palette[i][2];
+    }
+    this._write(table);
+
+    // 裁剪索引
+    let pixels;
+    if (fw === w && fh === h) {
+      pixels = idx;
+    } else {
+      pixels = new Uint8Array(fw * fh);
+      for (let y = 0; y < fh; y++) {
+        const s = (y + top) * w + left, d = y * fw;
+        pixels.set(idx.subarray(s, s + fw), d);
+      }
+    }
+
+    const minCodeSize = Math.max(2, sizeBits + 1);
+    const data = lzwEncode(pixels, minCodeSize);
+    this._pushByte(minCodeSize);
+    for (let i = 0; i < data.length; i += 255) {
+      const chunk = data.slice(i, i + 255);
+      this._pushByte(chunk.length);
+      this._write(chunk);
+    }
+    this._pushByte(0);
+
+    this.hasPrev = true;
+    this.frameCount++;
+    return true;
+  };
+
+  GifEncoder.prototype._getDelay = function (offset) {
+    // 从已写入的分片中读取 delay（小端）
+    let pos = 0;
+    for (const p of this.parts) {
+      if (offset >= pos && offset + 1 < pos + p.length) return p[offset - pos] | (p[offset - pos + 1] << 8);
+      pos += p.length;
+    }
+    return 0;
+  };
+  GifEncoder.prototype._patchDelay = function (offset, delay) {
+    let pos = 0;
+    for (const p of this.parts) {
+      if (offset >= pos && offset + 1 < pos + p.length) {
+        p[offset - pos] = delay & 0xff;
+        p[offset - pos + 1] = (delay >> 8) & 0xff;
+        return;
+      }
+      pos += p.length;
+    }
+  };
+
+  GifEncoder.prototype.finish = function () {
+    this._pushByte(0x3b);
+    let total = 0;
+    for (const p of this.parts) total += p.length;
+    const out = new Uint8Array(total);
+    let o = 0;
+    for (const p of this.parts) { out.set(p instanceof Uint8Array ? p : Uint8Array.from(p), o); o += p.length; }
+    this.parts = [];
+    return out;
+  };
+
+  const api = { GifEncoder, medianCut, buildHistogram, mapFrame, lzwEncode };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.GIFCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+
+<script>
+'use strict';
+(function () {
+  /* ================= 状态 ================= */
+  const COLORS = ['#ff8a3d','#4ea1ff','#34d399','#c084fc','#fbbf24','#f472b6','#22d3ee','#a3e635'];
+  const state = {
+    url: null,
+    file: null,
+    fileName: 'video',
+    duration: 0,
+    segments: [],
+    selectedId: null,
+    exporting: false,
+    results: [],
+    seq: 0,
+    settings: {
+      fps: 12, width: 400, colors: 128, dither: true, optimize: true, loop: true, hover: true, format: 'gif',
+      crop: { on: false, ratio: 'free', box: { x: 0.15, y: 0.15, w: 0.7, h: 0.7 } }
+    }
+  };
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    video: $('video'), dropzone: $('dropzone'), videoWrap: $('videoWrap'),
+    cropLayer: $('cropLayer'), cropBox: $('cropBox'), cropBar: $('cropBar'),
+    cropOpts: $('cropOpts'), cropSize: $('cropSize'), btnCrop: $('btnCrop'),
+    btnCropCenter: $('btnCropCenter'),
+    track: $('track'), segLayer: $('segLayer'), playhead: $('playhead'),
+    ruler: $('ruler'), rulerCanvas: $('rulerCanvas'),
+    tcNow: $('tcNow'), tcTotal: $('tcTotal'),
+    btnPlay: $('btnPlay'), btnStepBack: $('btnStepBack'), btnStepFwd: $('btnStepFwd'),
+    btnSetIn: $('btnSetIn'), btnSetOut: $('btnSetOut'),
+    segList: $('segList'), segCount: $('segCount'),
+    btnExportAll: $('btnExportAll'), btnClearAll: $('btnClearAll'), btnEvenSplit: $('btnEvenSplit'),
+    progress: $('progress'), progressInner: $('progressInner'), progressText: $('progressText'),
+    results: $('results'), resCount: $('resCount'), zipWrap: $('zipWrap'), btnZip: $('btnZip'),
+    fileInput: $('fileInput'), toast: $('toast'), zoomInfo: $('zoomInfo'),
+    prevVideo: $('prevVideo'), trackWrap: $('trackWrap'), hoverPrev: $('hoverPrev'),
+    hoverCanvas: $('hoverCanvas'), hoverTime: $('hoverTime'), btnHover: $('btnHover')
+  };
+
+  /* ================= 工具 ================= */
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    const cs = Math.floor((t % 1) * 100);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+  }
+  function bytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(2) + ' MB';
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('on'), 2200);
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ================= 载入视频 ================= */
+  function pickFile() { els.fileInput.click(); }
+  els.fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+  });
+
+  function loadFile(file) {
+    if (!file.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name)) {
+      toast('请选择视频文件'); return;
+    }
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.file = file;
+    mp4Cache = { file: null, index: null };
+    state.url = URL.createObjectURL(file);
+    state.fileName = file.name.replace(/\.[^.]+$/, '') || 'video';
+    state.segments = [];
+    state.selectedId = null;
+    clearResults();
+    els.video.src = state.url;
+    els.video.load();
+    updateFastNote();
+    els.prevVideo.src = state.url;
+    els.prevVideo.load();
+    hideHoverPrev();
+    els.dropzone.classList.add('hide');
+  }
+
+  els.video.addEventListener('loadedmetadata', () => {
+    els.videoWrap.classList.remove('empty');
+    state.duration = els.video.duration || 0;
+    els.tcTotal.textContent = fmt(state.duration);
+    els.btnPlay.disabled = false;
+    els.btnStepBack.disabled = false;
+    els.btnStepFwd.disabled = false;
+    els.btnSetIn.disabled = false;
+    els.btnSetOut.disabled = false;
+    els.btnClearAll.disabled = false;
+    els.btnEvenSplit.disabled = false;
+    drawRuler();
+    renderSegments();
+    syncExportBtn();
+    syncCropLayer();
+    if (!state.segments.length) autoFirstSegment();
+  });
+
+  els.video.addEventListener('error', () => {
+    toast('这个视频浏览器解不了（可能是 HEVC/AV1 编码），换个 MP4(H.264) 试试');
+  });
+
+  // 默认给一段：如果视频不长，直接框出中间 2 秒，省得用户自己动手
+  function autoFirstSegment() {
+    const d = state.duration;
+    if (!d) return;
+    const len = Math.min(2, d * 0.4);
+    addSegment(0, Math.round(len * 100) / 100);
+  }
+
+  /* ================= 时间轴绘制 ================= */
+  function trackWidth() { return els.track.clientWidth || 1; }
+  const pxPerSec = () => trackWidth() / Math.max(0.001, state.duration);
+
+  function timeToPx(t) { return t * pxPerSec(); }
+  function pxToTime(x) { return clamp(x / pxPerSec(), 0, state.duration); }
+
+  function drawRuler() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = els.ruler.clientWidth || 1;
+    const canvas = els.rulerCanvas;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(18 * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, 18);
+    if (!state.duration) return;
+
+    const steps = [0.1,0.25,0.5,1,2,5,10,15,30,60,120,300,600];
+    const perSec = w / state.duration;
+    let step = steps[steps.length - 1];
+    for (const s of steps) { if (s * perSec >= 62) { step = s; break; } }
+
+    ctx.font = '10px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = '#6b7688';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#39424f';
+    ctx.lineWidth = 1;
+    for (let t = 0; t <= state.duration + 1e-6; t += step) {
+      const x = Math.round(t * perSec) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, 18); ctx.stroke();
+      const label = t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}` : `${+t.toFixed(2)}s`;
+      ctx.fillText(label, x + 3, 7);
+    }
+    els.zoomInfo.textContent = state.duration ? `${state.duration.toFixed(1)}s 总时长 · ${perSec.toFixed(1)}px/s` : '';
+  }
+
+  function renderSegments() {
+    const frag = document.createDocumentFragment();
+    const w = trackWidth();
+    state.segments.forEach((seg, i) => {
+      const left = timeToPx(seg.start);
+      const width = Math.max(2, timeToPx(seg.end) - left);
+      const div = document.createElement('div');
+      div.className = 'seg' + (seg.id === state.selectedId ? ' active' : '');
+      div.style.left = left + 'px';
+      div.style.width = width + 'px';
+      div.style.background = hexA(seg.color, 0.26);
+      div.style.borderColor = hexA(seg.color, 0.85);
+      div.dataset.id = seg.id;
+      const label = document.createElement('span');
+      label.className = 'seg-label';
+      label.style.color = seg.color;
+      label.textContent = width > 46 ? `${i + 1} · ${(seg.end - seg.start).toFixed(2)}s` : String(i + 1);
+      const hl = document.createElement('div'); hl.className = 'handle l';
+      const hr = document.createElement('div'); hr.className = 'handle r';
+      div.append(hl, hr, label);
+      frag.appendChild(div);
+    });
+    els.segLayer.replaceChildren(frag);
+    els.segCount.textContent = state.segments.length + ' 段';
+    renderList();
+    syncExportBtn();
+  }
+
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function renderList() {
+    if (!state.segments.length) {
+      els.segList.innerHTML = '<div class="seg-empty">还没有片段<br>在下方时间轴上按住并拖拽即可框出第一段</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    state.segments.forEach((seg, i) => {
+      const row = document.createElement('div');
+      row.className = 'seg-item' + (seg.id === state.selectedId ? ' active' : '');
+      row.dataset.id = seg.id;
+
+      const dot = document.createElement('span');
+      dot.className = 'dot'; dot.style.background = seg.color;
+
+      const num = document.createElement('span');
+      num.className = 'num'; num.textContent = i + 1;
+
+      const times = document.createElement('div');
+      times.className = 'times';
+      const inS = document.createElement('input');
+      inS.value = seg.start.toFixed(2); inS.inputMode = 'decimal';
+      const dash = document.createElement('span'); dash.textContent = '→';
+      const outS = document.createElement('input');
+      outS.value = seg.end.toFixed(2); outS.inputMode = 'decimal';
+      times.append(inS, dash, outS);
+
+      const dur = document.createElement('span');
+      dur.className = 'seg-dur';
+      dur.textContent = (seg.end - seg.start).toFixed(2) + 's';
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      const bPrev = document.createElement('button');
+      bPrev.className = 'mini-btn'; bPrev.title = '预览这一段'; bPrev.textContent = '▶';
+      const bDel = document.createElement('button');
+      bDel.className = 'mini-btn del'; bDel.title = '删除'; bDel.textContent = '✕';
+      actions.append(bPrev, bDel);
+
+      inS.addEventListener('change', () => {
+        const v = parseFloat(inS.value);
+        if (isFinite(v)) { seg.start = clamp(v, 0, seg.end - 0.04); renderSegments(); }
+        else inS.value = seg.start.toFixed(2);
+      });
+      outS.addEventListener('change', () => {
+        const v = parseFloat(outS.value);
+        if (isFinite(v)) { seg.end = clamp(v, seg.start + 0.04, state.duration); renderSegments(); }
+        else outS.value = seg.end.toFixed(2);
+      });
+      bPrev.addEventListener('click', (e) => { e.stopPropagation(); previewSegment(seg); });
+      bDel.addEventListener('click', (e) => { e.stopPropagation(); removeSegment(seg.id); });
+      row.addEventListener('click', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        selectSegment(seg.id);
+        seekTo(seg.start);
+      });
+
+      row.append(dot, num, times, dur, actions);
+      frag.appendChild(row);
+    });
+    els.segList.replaceChildren(frag);
+  }
+
+  /* ================= 片段操作 ================= */
+  function addSegment(start, end) {
+    const id = 's' + (++state.seq);
+    const seg = {
+      id, start: clamp(start, 0, state.duration), end: clamp(end, 0, state.duration),
+      color: COLORS[(state.segments.length) % COLORS.length]
+    };
+    state.segments.push(seg);
+    state.segments.sort((a, b) => a.start - b.start);
+    state.selectedId = id;
+    renderSegments();
+    return seg;
+  }
+  function removeSegment(id) {
+    state.segments = state.segments.filter(s => s.id !== id);
+    if (state.selectedId === id) state.selectedId = state.segments[0] ? state.segments[0].id : null;
+    renderSegments();
+  }
+  function selectSegment(id) {
+    state.selectedId = id;
+    renderSegments();
+  }
+
+  /* ================= 指针交互 ================= */
+  let drag = null;
+
+  function snapTime(t, exclude) {
+    const threshold = 6 / pxPerSec();
+    const cands = [0, state.duration, els.video.currentTime];
+    state.segments.forEach(s => { if (s !== exclude) { cands.push(s.start, s.end); } });
+    let best = t, bestD = Infinity;
+    for (const c of cands) {
+      const d = Math.abs(c - t);
+      if (d < threshold && d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  function hitTest(e) {
+    const rect = els.track.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const px = pxPerSec();
+    for (let i = state.segments.length - 1; i >= 0; i--) {
+      const seg = state.segments[i];
+      const l = seg.start * px, r = seg.end * px;
+      if (x >= l - 2 && x <= r + 2) {
+        const nearL = Math.abs(x - l) <= 7;
+        const nearR = Math.abs(x - r) <= 7;
+        if (nearL) return { type: 'resize-l', seg };
+        if (nearR) return { type: 'resize-r', seg };
+        if (x > l && x < r) return { type: 'move', seg };
+      }
+    }
+    return { type: 'create', time: pxToTime(x) };
+  }
+
+  els.track.addEventListener('pointerdown', (e) => {
+    if (!state.duration || state.exporting) return;
+    els.track.setPointerCapture(e.pointerId);
+    const rect = els.track.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const hit = hitTest(e);
+
+    if (hit.type === 'create') {
+      const t = snapTime(pxToTime(x), null);
+      const seg = { id: 'draft', start: t, end: t, color: COLORS[state.segments.length % COLORS.length] };
+      state.segments.push(seg);
+      state.selectedId = 'draft';
+      drag = { mode: 'create', rect, seg, startX: x, moved: false };
+      renderSegments();
+    } else if (hit.type === 'move') {
+      state.selectedId = hit.seg.id;
+      drag = { mode: 'move', rect, seg: hit.seg, grabOffset: pxToTime(x) - hit.seg.start, len: hit.seg.end - hit.seg.start };
+      renderSegments();
+    } else {
+      state.selectedId = hit.seg.id;
+      drag = { mode: hit.type, rect, seg: hit.seg };
+      renderSegments();
+    }
+  });
+
+  els.track.addEventListener('pointermove', (e) => {
+    const rect = els.track.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (!drag) {
+      // 光标反馈
+      const hit = hitTest(e);
+      els.track.style.cursor = hit.type === 'create' ? 'crosshair'
+        : (hit.type === 'move' ? 'grab' : 'ew-resize');
+      return;
+    }
+    const t = clamp(pxToTime(x), 0, state.duration);
+    if (drag.mode === 'create') {
+      drag.moved = drag.moved || Math.abs(x - drag.startX) > 3;
+      const a = snapTime(pxToTime(drag.startX), null);
+      const b = snapTime(t, null);
+      drag.seg.start = Math.min(a, b);
+      drag.seg.end = Math.max(a, b);
+    } else if (drag.mode === 'move') {
+      const ns = clamp(snapTime(t - drag.grabOffset, drag.seg), 0, Math.max(0, state.duration - drag.len));
+      drag.seg.start = ns;
+      drag.seg.end = ns + drag.len;
+    } else if (drag.mode === 'resize-l') {
+      drag.seg.start = clamp(snapTime(t, drag.seg), 0, drag.seg.end - 0.04);
+    } else if (drag.mode === 'resize-r') {
+      drag.seg.end = clamp(snapTime(t, drag.seg), drag.seg.start + 0.04, state.duration);
+    }
+    renderSegments();
+  });
+
+  els.track.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    try { els.track.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (d.mode === 'create') {
+      if (d.seg.end - d.seg.start < 0.08) {
+        // 只是点了一下 -> 移动播放头
+        state.segments = state.segments.filter(s => s.id !== 'draft');
+        state.selectedId = null;
+        seekTo(d.seg.start);
+        renderSegments();
+      } else {
+        d.seg.id = 's' + (++state.seq);
+        state.segments.sort((a, b) => a.start - b.start);
+        state.selectedId = d.seg.id;
+        renderSegments();
+      }
+    } else {
+      state.segments.sort((a, b) => a.start - b.start);
+      renderSegments();
+    }
+  });
+
+  els.ruler.addEventListener('pointerdown', (e) => {
+    if (!state.duration) return;
+    const rect = els.ruler.getBoundingClientRect();
+    seekTo(pxToTime(e.clientX - rect.left));
+  });
+
+  /* ================= 播放控制 ================= */
+  function togglePlay() {
+    if (!state.duration) return;
+    if (els.video.paused) els.video.play().catch(() => {});
+    else els.video.pause();
+  }
+  els.btnPlay.addEventListener('click', togglePlay);
+  els.video.addEventListener('play', () => { els.btnPlay.textContent = '❚❚'; });
+  els.video.addEventListener('pause', () => { els.btnPlay.textContent = '▶'; });
+
+  function step(dt) {
+    if (!state.duration) return;
+    els.video.pause();
+    seekTo(clamp(els.video.currentTime + dt, 0, Math.max(0, state.duration - 0.001)));
+  }
+  els.btnStepBack.addEventListener('click', () => step(-1 / 30));
+  els.btnStepFwd.addEventListener('click', () => step(1 / 30));
+
+  els.video.addEventListener('timeupdate', () => {
+    els.tcNow.textContent = fmt(els.video.currentTime);
+    if (state.duration) {
+      els.playhead.style.left = timeToPx(els.video.currentTime) + 'px';
+    }
+  });
+
+  $('chkMute').addEventListener('change', (e) => { els.video.muted = e.target.checked; });
+  $('chkMute').checked = true;
+
+  function seekTo(t) {
+    const v = els.video;
+    if (!state.duration) return Promise.resolve();
+    t = clamp(t, 0, Math.max(0, state.duration - 0.001));
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        v.removeEventListener('seeked', onSeeked);
+        afterPaint(resolve);
+      };
+      const onSeeked = () => finish();
+      if (Math.abs(v.currentTime - t) < 0.0005) { finish(); return; }
+      v.addEventListener('seeked', onSeeked);
+      try { v.currentTime = t; } catch (err) { finish(); }
+      setTimeout(finish, 2500);
+    });
+  }
+
+  function afterPaint(cb) {
+    const v = els.video;
+    let called = false;
+    const once = () => { if (called) return; called = true; cb(); };
+    if (typeof v.requestVideoFrameCallback === 'function') {
+      try { v.requestVideoFrameCallback(once); } catch (e) {}
+    }
+    setTimeout(once, 90);
+  }
+
+  $('btnSetIn').addEventListener('click', () => {
+    const seg = selectedSeg();
+    if (!seg) { toast('先选中一个片段'); return; }
+    seg.start = clamp(els.video.currentTime, 0, seg.end - 0.04);
+    renderSegments();
+  });
+  $('btnSetOut').addEventListener('click', () => {
+    const seg = selectedSeg();
+    if (!seg) { toast('先选中一个片段'); return; }
+    seg.end = clamp(els.video.currentTime, seg.start + 0.04, state.duration);
+    renderSegments();
+  });
+
+  function selectedSeg() { return state.segments.find(s => s.id === state.selectedId) || null; }
+
+  function previewSegment(seg) {
+    selectSegment(seg.id);
+    els.video.currentTime = seg.start;
+    els.video.play().catch(() => {});
+    const stopAt = () => {
+      if (els.video.currentTime >= seg.end - 0.02 || els.video.paused) {
+        els.video.pause();
+        els.video.removeEventListener('timeupdate', stopAt);
+        els.video.removeEventListener('pause', stopAt);
+        els.video.currentTime = seg.start;
+      }
+    };
+    els.video.addEventListener('timeupdate', stopAt);
+    els.video.addEventListener('pause', stopAt);
+  }
+
+  /* ================= 悬停预览（鼠标在时间轴上移动即出帧） ================= */
+  const hp = { busy: false, pending: null, w: 176, h: 99, lastX: null };
+
+  function hideHoverPrev() {
+    hp.pending = null;
+    if (els.hoverPrev) els.hoverPrev.classList.remove('on');
+  }
+
+  function ensureHoverCanvas() {
+    const v = els.prevVideo;
+    if (!v || !v.videoWidth || !v.videoHeight) return false;
+    const cr = cropSourcePx(v.videoWidth, v.videoHeight);
+    const srcW = cr ? cr.sw : v.videoWidth;
+    const srcH = cr ? cr.sh : v.videoHeight;
+    const w = 176;
+    const h = Math.max(2, Math.round((w * srcH) / srcW));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (els.hoverCanvas.width !== cw || els.hoverCanvas.height !== ch) {
+      els.hoverCanvas.width = cw;
+      els.hoverCanvas.height = ch;
+      els.hoverCanvas.style.width = w + 'px';
+      els.hoverCanvas.style.height = h + 'px';
+    }
+    hp.w = w; hp.h = h;
+    return true;
+  }
+
+  function seekPreview(t) {
+    const v = els.prevVideo;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        v.removeEventListener('seeked', finish);
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finish, 500);
+      v.addEventListener('seeked', finish);
+      try { v.currentTime = t; } catch (e) { finish(); }
+    });
+  }
+
+  async function pumpHover() {
+    if (hp.busy) return;
+    hp.busy = true;
+    try {
+      while (hp.pending !== null) {
+        const t = hp.pending;
+        hp.pending = null;
+        await seekPreview(t);
+        if (!ensureHoverCanvas()) continue;
+        const ctx = els.hoverCanvas.getContext('2d');
+        try {
+          const pv = els.prevVideo;
+          const cr2 = cropSourcePx(pv.videoWidth, pv.videoHeight);
+          if (cr2) {
+            ctx.drawImage(pv, cr2.sx, cr2.sy, cr2.sw, cr2.sh, 0, 0, els.hoverCanvas.width, els.hoverCanvas.height);
+          } else {
+            ctx.drawImage(pv, 0, 0, els.hoverCanvas.width, els.hoverCanvas.height);
+          }
+        }
+        catch (e) { continue; }
+        els.hoverTime.textContent = fmt(t);
+        els.hoverPrev.classList.add('on');
+      }
+    } finally {
+      hp.busy = false;
+    }
+  }
+
+  function onHoverMove(e) {
+    if (!state.settings.hover || !state.duration || state.exporting) { hideHoverPrev(); return; }
+    if (e.pointerType === 'touch') return;
+    if (!ensureHoverCanvas()) return;
+
+    const rect = els.track.getBoundingClientRect();
+    const wrapRect = els.trackWrap.getBoundingClientRect();
+    const bw = hp.w + 10;
+    const left = clamp(e.clientX - wrapRect.left - bw / 2, 0, Math.max(0, wrapRect.width - bw));
+    els.hoverPrev.style.left = left + 'px';
+
+    const x = clamp(e.clientX - rect.left, 0, rect.width);
+    const t = clamp(x / pxPerSec(), 0, Math.max(0, state.duration - 0.02));
+    hp.pending = t;
+    pumpHover();
+  }
+
+  [els.track, els.ruler].forEach((el) => {
+    el.addEventListener('pointermove', onHoverMove);
+    el.addEventListener('pointerleave', hideHoverPrev);
+    el.addEventListener('pointercancel', hideHoverPrev);
+  });
+
+  els.btnHover.addEventListener('click', () => {
+    state.settings.hover = !state.settings.hover;
+    els.btnHover.classList.toggle('on', state.settings.hover);
+    saveSettings();
+    if (!state.settings.hover) hideHoverPrev();
+  });
+
+  /* ================= 快捷操作 ================= */
+  els.btnClearAll.addEventListener('click', () => {
+    if (!state.segments.length) return;
+    state.segments = [];
+    state.selectedId = null;
+    renderSegments();
+  });
+
+  els.btnEvenSplit.addEventListener('click', () => {
+    if (!state.duration) return;
+    const n = clamp(parseInt($('splitCount').value, 10) || 4, 2, 40);
+    state.segments = [];
+    state.selectedId = null;
+    const stepT = state.duration / n;
+    for (let i = 0; i < n; i++) {
+      addSegment(i * stepT, Math.min(state.duration, (i + 1) * stepT));
+    }
+    toast(`已均分为 ${n} 段`);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (state.exporting) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); step(e.shiftKey ? -0.5 : -1 / 30); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); step(e.shiftKey ? 0.5 : 1 / 30); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') {
+      const seg = selectedSeg();
+      if (seg) { e.preventDefault(); removeSegment(seg.id); }
+    } else if (e.key === 'i' || e.key === 'I') { $('btnSetIn').click(); }
+    else if (e.key === 'o' || e.key === 'O') { $('btnSetOut').click(); }
+  });
+
+  /* ================= 导出设置 ================= */
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('gifslice.settings') || 'null');
+      if (saved) {
+        Object.assign(state.settings, saved);
+        if (!saved.crop || !saved.crop.box) {
+          state.settings.crop = { on: false, ratio: 'free', box: { x: 0.15, y: 0.15, w: 0.7, h: 0.7 } };
+        }
+      }
+    } catch (e) {}
+    $('selFps').value = String(state.settings.fps);
+    $('selWidth').value = String(state.settings.width);
+    $('selColors').value = String(state.settings.colors);
+    $('swDither').classList.toggle('on', state.settings.dither);
+    $('swOpt').classList.toggle('on', state.settings.optimize);
+    $('swLoop').classList.toggle('on', state.settings.loop);
+    if (state.settings.hover === undefined) state.settings.hover = true;
+    els.btnHover.classList.toggle('on', state.settings.hover);
+    syncSettingLabels();
+    applyFormatUI();
+  }
+  function saveSettings() {
+    try { localStorage.setItem('gifslice.settings', JSON.stringify(state.settings)); } catch (e) {}
+  }
+  function syncSettingLabels() {
+    $('lblFps').textContent = state.settings.fps;
+    $('lblWidth').textContent = state.settings.width === 0 ? '原始' : state.settings.width + 'px';
+    $('lblColors').textContent = state.settings.colors;
+  }
+  $('selFps').addEventListener('change', (e) => { state.settings.fps = +e.target.value; syncSettingLabels(); saveSettings(); });
+  $('selWidth').addEventListener('change', (e) => { state.settings.width = +e.target.value; syncSettingLabels(); saveSettings(); });
+  $('selColors').addEventListener('change', (e) => { state.settings.colors = +e.target.value; syncSettingLabels(); saveSettings(); });
+  document.querySelectorAll('.sw').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const key = sw.dataset.key;
+      state.settings[key] = !state.settings[key];
+      sw.classList.toggle('on', state.settings[key]);
+      saveSettings();
+    });
+  });
+
+  /* ================= 导出格式 ================= */
+  const FORMAT_LABEL = { gif: 'GIF 动图', webp: '动态 WebP', apng: 'APNG', mp4: 'MP4 视频', live: '实况照片' };
+  const FORMAT_HINT = {
+    gif: 'GIF 兼容性最好，任何平台都能播；体积相对大，颜色最多 256 色。',
+    webp: '动画 WebP：体积通常只有 GIF 的 1/3，画质更好。微信、浏览器、安卓相册都支持，老版 iOS 可能需要转码。',
+    apng: 'APNG：逐帧无损，画质最好、支持半透明，但体积最大（适合短片段）。',
+    mp4: 'MP4（H.264）：可发朋友圈 / 微信 / 视频号，体积最小。需要浏览器支持 WebCodecs（Chrome / Edge / Safari 新版）。',
+    live: '实况照片（实验）：输出同名配对的 JPG + MOV（含 Apple 内容标识）。在 iPhone 上需把两个文件一起导入「照片」才可能识别为实况照片，效果取决于系统版本。'
+  };
+
+  function applyFormatUI() {
+    const f = state.settings.format || 'gif';
+    const sel = $('selFormat');
+    if (sel) sel.value = f;
+    const lbl = $('lblFormat');
+    if (lbl) lbl.textContent = FORMAT_LABEL[f] || f;
+    document.querySelectorAll('.for-gif').forEach((el) => { el.style.display = f === 'gif' ? '' : 'none'; });
+    document.querySelectorAll('.for-anim').forEach((el) => {
+      el.style.display = (f === 'gif' || f === 'webp' || f === 'apng') ? '' : 'none';
+    });
+    const hint = $('formatHint');
+    if (hint) hint.textContent = FORMAT_HINT[f] || '';
+    syncExportBtn();
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'selFormat') {
+      state.settings.format = e.target.value;
+      saveSettings();
+      applyFormatUI();
+    }
+  });
+
+/* ================= 快速取帧：MP4 解封装 + WebCodecs 顺序解码 ================= */
+  let mp4Cache = { file: null, index: null };
+
+  function findBoxes(buf, start, end) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const out = [];
+    let p = start;
+    while (p + 8 <= end) {
+      let size = dv.getUint32(p);
+      const type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+      let header = 8;
+      if (size === 1) {
+        size = Number(dv.getBigUint64(p + 8));
+        header = 16;
+      } else if (size === 0) {
+        size = end - p;
+      }
+      if (size < header || p + size > end) break;
+      out.push({ type, start: p, body: p + header, end: p + size });
+      p += size;
+    }
+    return out;
+  }
+
+  function parseMp4Index(buf) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const top = findBoxes(buf, 0, buf.length);
+    const moov = top.find((b) => b.type === 'moov');
+    if (!moov) return null;
+
+    const traks = findBoxes(buf, moov.body, moov.end).filter((b) => b.type === 'trak');
+    for (const trak of traks) {
+      const mdia = findBoxes(buf, trak.body, trak.end).find((b) => b.type === 'mdia');
+      if (!mdia) continue;
+      const mdiaKids = findBoxes(buf, mdia.body, mdia.end);
+      const hdlr = mdiaKids.find((b) => b.type === 'hdlr');
+      if (!hdlr) continue;
+      const handler = String.fromCharCode(buf[hdlr.body + 8], buf[hdlr.body + 9], buf[hdlr.body + 10], buf[hdlr.body + 11]);
+      if (handler !== 'vide') continue;
+
+      const mdhd = mdiaKids.find((b) => b.type === 'mdhd');
+      const mdhdVer = buf[mdhd.body];
+      const timescale = mdhdVer === 1 ? dv.getUint32(mdhd.body + 20) : dv.getUint32(mdhd.body + 12);
+
+      const minf = mdiaKids.find((b) => b.type === 'minf');
+      if (!minf) continue;
+      const stbl = findBoxes(buf, minf.body, minf.end).find((b) => b.type === 'stbl');
+      if (!stbl) continue;
+      const kids = findBoxes(buf, stbl.body, stbl.end);
+      const get = (t) => kids.find((b) => b.type === t);
+      const stsd = get('stsd'), stts = get('stts'), stsz = get('stsz'), stsc = get('stsc');
+      const stco = get('stco') || get('co64'), stss = get('stss'), ctts = get('ctts');
+      if (!stsd || !stts || !stsz || !stsc || !stco) continue;
+
+      // 编码参数
+      const entryStart = stsd.body + 8;
+      const entryType = String.fromCharCode(buf[entryStart + 4], buf[entryStart + 5], buf[entryStart + 6], buf[entryStart + 7]);
+      if (entryType !== 'avc1' && entryType !== 'avc3') continue;
+      const width = dv.getUint16(entryStart + 32);
+      const height = dv.getUint16(entryStart + 34);
+      const entryEnd = entryStart + dv.getUint32(entryStart);
+      const avcC = findBoxes(buf, entryStart + 86, entryEnd).find((b) => b.type === 'avcC');
+      if (!avcC) continue;
+      const description = buf.slice(avcC.body, avcC.end);
+      const hex2 = (v) => v.toString(16).padStart(2, '0');
+      const codec = `avc1.${hex2(description[1])}${hex2(description[2])}${hex2(description[3])}`;
+
+      // 样本表
+      const sampleCount = dv.getUint32(stsz.body + 8);
+      const uniformSize = dv.getUint32(stsz.body + 4);
+      const sizes = new Array(sampleCount);
+      for (let i = 0; i < sampleCount; i++) {
+        sizes[i] = uniformSize || dv.getUint32(stsz.body + 12 + i * 4);
+      }
+
+      const dts = new Array(sampleCount);
+      {
+        const n = dv.getUint32(stts.body + 4);
+        let s = 0, t = 0;
+        for (let e = 0; e < n && s < sampleCount; e++) {
+          const count = dv.getUint32(stts.body + 8 + e * 8);
+          const delta = dv.getUint32(stts.body + 12 + e * 8);
+          for (let k = 0; k < count && s < sampleCount; k++) { dts[s++] = t; t += delta; }
+        }
+      }
+
+      const pts = dts.slice();
+      if (ctts) {
+        const n = dv.getUint32(ctts.body + 4);
+        const ver = buf[ctts.body];
+        let s = 0;
+        for (let e = 0; e < n && s < sampleCount; e++) {
+          const count = dv.getUint32(ctts.body + 8 + e * 8);
+          const off = ver === 1 ? dv.getInt32(ctts.body + 12 + e * 8) : dv.getUint32(ctts.body + 12 + e * 8);
+          for (let k = 0; k < count && s < sampleCount; k++) pts[s++] = dts[s - 1] + off;
+        }
+      }
+
+      const chunkOffsets = [];
+      {
+        const n = dv.getUint32(stco.body + 4);
+        const is64 = stco.type === 'co64';
+        for (let i = 0; i < n; i++) {
+          chunkOffsets.push(is64 ? Number(dv.getBigUint64(stco.body + 8 + i * 8)) : dv.getUint32(stco.body + 8 + i * 4));
+        }
+      }
+
+      const offsets = new Array(sampleCount);
+      {
+        const n = dv.getUint32(stsc.body + 4);
+        let s = 0;
+        for (let e = 0; e < n && s < sampleCount; e++) {
+          const firstChunk = dv.getUint32(stsc.body + 8 + e * 12) - 1;
+          const perChunk = dv.getUint32(stsc.body + 12 + e * 12);
+          const nextFirst = e + 1 < n ? dv.getUint32(stsc.body + 8 + (e + 1) * 12) - 1 : chunkOffsets.length;
+          for (let c = firstChunk; c < nextFirst && s < sampleCount; c++) {
+            let off = chunkOffsets[c];
+            for (let k = 0; k < perChunk && s < sampleCount; k++) {
+              offsets[s] = off;
+              off += sizes[s];
+              s++;
+            }
+          }
+        }
+      }
+
+      const keySet = new Set();
+      if (stss) {
+        const n = dv.getUint32(stss.body + 4);
+        for (let i = 0; i < n; i++) keySet.add(dv.getUint32(stss.body + 8 + i * 4) - 1);
+      }
+
+      const samples = new Array(sampleCount);
+      const usPerTick = 1e6 / timescale;
+      for (let i = 0; i < sampleCount; i++) {
+        samples[i] = {
+          offset: offsets[i],
+          size: sizes[i],
+          pts: Math.round(pts[i] * usPerTick),
+          dur: Math.round((dts[i + 1] !== undefined ? dts[i + 1] - dts[i] : (dts[i] - (dts[i - 1] || 0) || 1)) * usPerTick),
+          key: stss ? keySet.has(i) : (i === 0)
+        };
+      }
+      return { codec, description, width, height, samples };
+    }
+    return null;
+  }
+
+  async function getMp4Index(file) {
+    if (mp4Cache.file === file) return mp4Cache.index;
+    if (typeof VideoDecoder === 'undefined') return null;
+    if (!/\.(mp4|m4v|mov)$/i.test(file.name) && !/mp4|quicktime/.test(file.type)) return null;
+    if (file.size > 800 * 1024 * 1024) return null;
+    let index = null;
+    try {
+      const ab = await file.arrayBuffer();
+      const buf = new Uint8Array(ab);
+      index = parseMp4Index(buf);
+      if (index) index.buffer = buf;
+    } catch (e) {
+      index = null;
+    }
+    mp4Cache = { file, index };
+    return index;
+  }
+
+  async function runFramesFast(seg, cap, onFrame, onProgress) {
+    const file = state.file;
+    if (!file) return false;
+    const index = await getMp4Index(file);
+    if (!index) return false;
+
+    let ok = false;
+    try {
+      const cfg = { codec: index.codec, description: index.description, codedWidth: index.width, codedHeight: index.height };
+      const s = await VideoDecoder.isConfigSupported(cfg);
+      ok = !!(s && s.supported);
+    } catch (e) { ok = false; }
+    if (!ok) return false;
+
+    const samples = index.samples;
+    const startUs = seg.start * 1e6;
+    const endUs = seg.end * 1e6;
+
+    let from = 0;
+    for (let i = 0; i < samples.length; i++) {
+      if (samples[i].key && samples[i].pts <= startUs) from = i;
+      if (samples[i].pts > endUs) break;
+    }
+    let to = from;
+    for (let i = from; i < samples.length; i++) {
+      if (samples[i].pts > endUs + 50000) break;
+      to = i;
+    }
+    if (to < from) return false;
+
+    const targets = [];
+    for (let i = 0; i < cap.total; i++) {
+      targets.push(Math.min(seg.start + i / cap.fps, Math.max(0, state.duration - 0.002)));
+    }
+
+    const queue = [];
+    let notify = null, ended = false, decError = null;
+    let decoder = null;
+    const wake = () => { const n = notify; notify = null; if (n) n(); };
+
+    decoder = new VideoDecoder({
+      output: (frame) => { queue.push(frame); wake(); },
+      error: (e) => { decError = e; ended = true; wake(); }
+    });
+    decoder.configure({ codec: index.codec, description: index.description, codedWidth: index.width, codedHeight: index.height, optimizeForLatency: false });
+
+    const buf = index.buffer;
+    const feed = (async () => {
+      for (let i = from; i <= to; i++) {
+        const s = samples[i];
+        if (decError) break;
+        try {
+          decoder.decode(new EncodedVideoChunk({
+            type: s.key ? 'key' : 'delta',
+            timestamp: s.pts,
+            duration: s.dur,
+            data: buf.subarray(s.offset, s.offset + s.size)
+          }));
+        } catch (e) { decError = e; break; }
+        while (decoder.decodeQueueSize > 16) await new Promise((r) => setTimeout(r, 0));
+      }
+      try { await decoder.flush(); } catch (e) { if (!decError) decError = e; }
+      ended = true;
+      wake();
+    })();
+
+    const nextFrame = async () => {
+      while (!queue.length) {
+        if (ended) return null;
+        await new Promise((r) => { notify = r; });
+      }
+      return queue.shift();
+    };
+
+    let cur = await nextFrame();
+    let ahead = cur ? await nextFrame() : null;
+    try {
+      for (let i = 0; i < targets.length; i++) {
+        const tUs = targets[i] * 1e6;
+        while (ahead && ahead.timestamp <= tUs) {
+          if (cur) cur.close();
+          cur = ahead;
+          ahead = await nextFrame();
+        }
+        const fr = cur || ahead;
+        if (fr) drawCaptured(cap, fr);
+        await onFrame(i, targets[i]);
+        if (onProgress) onProgress(i + 1, targets.length);
+      }
+    } finally {
+      if (cur) cur.close();
+      if (ahead) ahead.close();
+      queue.forEach((f) => f.close());
+      try { if (decoder.state !== 'closed') decoder.close(); } catch (e) {}
+      feed.catch(() => {});
+    }
+    if (decError) throw new Error('快速解码失败：' + (decError.message || decError));
+    return true;
+  }
+
+  async function updateFastNote() {
+    const el = $('fastNote');
+    if (!el) return;
+    if (!state.file) { el.textContent = ''; return; }
+    el.textContent = '正在检测解码方式…';
+    const idx = await getMp4Index(state.file);
+    if (!idx) {
+      el.innerHTML = '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍';
+      return;
+    }
+    let ok = false;
+    try {
+      const r = await VideoDecoder.isConfigSupported({ codec: idx.codec, description: idx.description, codedWidth: idx.width, codedHeight: idx.height });
+      ok = !!(r && r.supported);
+    } catch (e) { ok = false; }
+    el.innerHTML = ok
+      ? '⚡ <b>快速解码已启用</b>（比逐帧 seek 快 5–10 倍）'
+      : '⚠ 该编码不支持直读，将回退逐帧 seek 解码';
+  }
+
+  async function runFramesAuto(seg, cap, onFrame, onProgress) {
+    try {
+      const handled = await runFramesFast(seg, cap, onFrame, onProgress);
+      if (handled) return;
+    } catch (e) {
+      console.warn('快速解码不可用，回退逐帧 seek：', e);
+      mp4Cache = { file: null, index: null };
+    }
+    await runFrames(seg, cap, onFrame, onProgress);
+  }
+  /* ================= 编码导出 ================= */
+  function syncExportBtn() {
+    els.btnExportAll.disabled = state.exporting || !state.segments.length;
+    const fmt = state.settings.format || 'gif';
+    els.btnExportAll.textContent = state.exporting ? '正在导出…' : '导出全部';
+  }
+
+  function setProgress(segIdx, totalSeg, frame, totalFrame, label) {
+    const pct = totalSeg ? ((segIdx + (totalFrame ? frame / totalFrame : 0)) / totalSeg) * 100 : 0;
+    els.progress.classList.add('on');
+    els.progressInner.style.width = pct.toFixed(1) + '%';
+    els.progressText.classList.add('on');
+    els.progressText.textContent = label || `片段 ${segIdx + 1}/${totalSeg} · 帧 ${frame}/${totalFrame}`;
+  }
+  function hideProgress() {
+    els.progress.classList.remove('on');
+    els.progressText.classList.remove('on');
+    els.progressInner.style.width = '0%';
+  }
+
+/* ================= 画面裁切 ================= */
+  const RATIOS = { free: 0, '1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '16:9': 16 / 9, '9:16': 9 / 16 };
+
+  function videoContentRect() {
+    const wrap = els.videoWrap, v = els.video;
+    const W = wrap.clientWidth || 1, H = wrap.clientHeight || 1;
+    const vw = v.videoWidth || 0, vh = v.videoHeight || 0;
+    if (!vw || !vh) return { x: 0, y: 0, w: W, h: H };
+    const k = Math.min(W / vw, H / vh);
+    const w = vw * k, h = vh * k;
+    return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  }
+
+  function paintCropBox() {
+    const c = state.settings.crop;
+    const box = els.cropBox, layer = els.cropLayer;
+    const Lw = layer.clientWidth || 1, Lh = layer.clientHeight || 1;
+    box.style.left = (c.box.x * Lw) + 'px';
+    box.style.top = (c.box.y * Lh) + 'px';
+    box.style.width = (c.box.w * Lw) + 'px';
+    box.style.height = (c.box.h * Lh) + 'px';
+    box.classList.toggle('locked', !!RATIOS[c.ratio]);
+    updateCropSize();
+  }
+
+  function updateCropSize() {
+    if (!els.cropSize) return;
+    const c = state.settings.crop;
+    const v = els.video;
+    if (!c.on || !v.videoWidth) { els.cropSize.textContent = ''; return; }
+    const pw = Math.round(c.box.w * v.videoWidth);
+    const ph = Math.round(c.box.h * v.videoHeight);
+    els.cropSize.textContent = `裁切 ${pw}×${ph}`;
+  }
+
+  function syncCropButtons() {
+    const c = state.settings.crop;
+    els.cropOpts.querySelectorAll('button[data-r]').forEach((b) => {
+      b.classList.toggle('on', b.dataset.r === c.ratio);
+    });
+    els.btnCrop.classList.toggle('on', c.on);
+    els.cropOpts.style.display = c.on ? '' : 'none';
+  }
+
+  function syncCropLayer() {
+    const c = state.settings.crop;
+    const has = !!state.duration;
+    if (els.cropBar) els.cropBar.style.display = has ? 'flex' : 'none';
+    syncCropButtons();
+    if (!has || !c.on) { if (els.cropLayer) els.cropLayer.style.display = 'none'; return; }
+    const r = videoContentRect();
+    els.cropLayer.style.display = 'block';
+    els.cropLayer.style.left = r.x + 'px';
+    els.cropLayer.style.top = r.y + 'px';
+    els.cropLayer.style.width = r.w + 'px';
+    els.cropLayer.style.height = r.h + 'px';
+    paintCropBox();
+  }
+
+  function fitCropRatio(key) {
+    const c = state.settings.crop;
+    c.ratio = key;
+    const R = RATIOS[key];
+    if (R) {
+      const Lw = els.cropLayer.clientWidth || 1, Lh = els.cropLayer.clientHeight || 1;
+      let w = Lw * 0.94, h = w / R;
+      if (h > Lh * 0.94) { h = Lh * 0.94; w = h * R; }
+      c.box = { x: (Lw - w) / 2 / Lw, y: (Lh - h) / 2 / Lh, w: w / Lw, h: h / Lh };
+    }
+    paintCropBox();
+    syncCropButtons();
+    saveSettings();
+  }
+
+  function cropSourcePx(srcW, srcH) {
+    const c = state.settings.crop;
+    if (!c.on) return null;
+    let sx = Math.round(c.box.x * srcW);
+    let sy = Math.round(c.box.y * srcH);
+    let sw = Math.round(c.box.w * srcW);
+    let sh = Math.round(c.box.h * srcH);
+    sx = clamp(sx, 0, Math.max(0, srcW - 4));
+    sy = clamp(sy, 0, Math.max(0, srcH - 4));
+    sw = clamp(sw, 4, srcW - sx);
+    sh = clamp(sh, 4, srcH - sy);
+    return { sx, sy, sw, sh };
+  }
+
+  (function initCrop() {
+    if (!els.cropBox) return;
+    let drag = null;
+    const MIN = 0.05;
+
+    els.cropBox.addEventListener('pointerdown', (e) => {
+      if (!state.settings.crop.on) return;
+      const handle = e.target && e.target.dataset ? e.target.dataset.h : null;
+      const r = videoContentRect();
+      drag = {
+        handle: handle || null,
+        startX: e.clientX, startY: e.clientY,
+        Lw: r.w || 1, Lh: r.h || 1,
+        box: { ...state.settings.crop.box }
+      };
+      try { els.cropBox.setPointerCapture(e.pointerId); } catch (err) {}
+      els.cropBar.classList.add('dim');
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    els.cropBox.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = (e.clientX - drag.startX) / drag.Lw;
+      const dy = (e.clientY - drag.startY) / drag.Lh;
+      const box = state.settings.crop.box;
+      const o = drag.box;
+      const hd = drag.handle;
+
+      if (!hd) {
+        box.x = clamp(o.x + dx, 0, 1 - o.w);
+        box.y = clamp(o.y + dy, 0, 1 - o.h);
+        paintCropBox();
+        return;
+      }
+
+      const R = RATIOS[state.settings.crop.ratio] || 0;
+      if (!R) {
+        let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h;
+        if (hd.indexOf('w') >= 0) x1 = clamp(o.x + dx, 0, x2 - MIN);
+        if (hd.indexOf('e') >= 0) x2 = clamp(o.x + o.w + dx, x1 + MIN, 1);
+        if (hd.indexOf('n') >= 0) y1 = clamp(o.y + dy, 0, y2 - MIN);
+        if (hd.indexOf('s') >= 0) y2 = clamp(o.y + o.h + dy, y1 + MIN, 1);
+        box.x = x1; box.y = y1; box.w = x2 - x1; box.h = y2 - y1;
+        paintCropBox();
+        return;
+      }
+
+      // 固定比例：四个角手柄，锚点在对角
+      const fx = hd.indexOf('w') >= 0 ? o.x + o.w : o.x;
+      const fy = hd.indexOf('n') >= 0 ? o.y + o.h : o.y;
+      const sxDir = hd.indexOf('e') >= 0 ? 1 : -1;
+      const syDir = hd.indexOf('s') >= 0 ? 1 : -1;
+
+      let wpx = Math.max(6, (o.w + sxDir * dx) * drag.Lw);
+      let hpx = Math.max(6, (o.h + syDir * dy) * drag.Lh);
+      if (wpx / hpx > R) hpx = wpx / R; else wpx = hpx * R;
+
+      const availW = (sxDir > 0 ? 1 - fx : fx) * drag.Lw;
+      const availH = (syDir > 0 ? 1 - fy : fy) * drag.Lh;
+      if (wpx > availW) { wpx = availW; hpx = wpx / R; }
+      if (hpx > availH) { hpx = availH; wpx = hpx * R; }
+      if (wpx < drag.Lw * MIN || hpx < drag.Lh * MIN) return;
+
+      const nw = wpx / drag.Lw, nh = hpx / drag.Lh;
+      box.x = sxDir > 0 ? fx : fx - nw;
+      box.y = syDir > 0 ? fy : fy - nh;
+      box.w = nw; box.h = nh;
+      paintCropBox();
+    });
+
+    const endDrag = () => {
+      if (!drag) return;
+      drag = null;
+      els.cropBar.classList.remove('dim');
+      saveSettings();
+    };
+    els.cropBox.addEventListener('pointerup', endDrag);
+    els.cropBox.addEventListener('pointercancel', endDrag);
+
+    els.btnCrop.addEventListener('click', () => {
+      state.settings.crop.on = !state.settings.crop.on;
+      syncCropLayer();
+      saveSettings();
+    });
+
+    els.cropOpts.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || !state.settings.crop.on) return;
+      if (b.dataset.r) { fitCropRatio(b.dataset.r); return; }
+      if (b.id === 'btnCropReset') {
+        const c = state.settings.crop;
+        c.ratio = 'free';
+        c.box = { x: 0, y: 0, w: 1, h: 1 };
+        paintCropBox(); syncCropButtons(); saveSettings();
+        return;
+      }
+      if (b.id === 'btnCropCenter') {
+        const c = state.settings.crop;
+        c.box = { ...c.box, x: (1 - c.box.w) / 2, y: (1 - c.box.h) / 2 };
+        paintCropBox(); saveSettings();
+      }
+    });
+
+    window.addEventListener('resize', () => syncCropLayer());
+    if (window.ResizeObserver) new ResizeObserver(() => syncCropLayer()).observe(els.videoWrap);
+  })();
+/* ---------- 通用取帧 ---------- */
+  function captureSetup(seg) {
+    const v = els.video;
+    const s = state.settings;
+    const srcW = v.videoWidth, srcH = v.videoHeight;
+    const crop = cropSourcePx(srcW, srcH);
+    const baseW = crop ? crop.sw : srcW;
+    const baseH = crop ? crop.sh : srcH;
+    let outW = s.width === 0 ? Math.min(baseW, 800) : Math.min(s.width, baseW);
+    outW = Math.max(2, Math.round(outW / 2) * 2);
+    let outH = Math.max(2, Math.round((outW * baseH) / baseW / 2) * 2);
+    if (outH > 1000) { outH = 1000; outW = Math.max(2, Math.round((outH * baseW) / baseH / 2) * 2); }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const dur = Math.max(0.04, seg.end - seg.start);
+    const fps = s.fps;
+    const total = Math.max(1, Math.round(dur * fps));
+    return {
+      canvas, ctx, outW, outH, fps, total,
+      sx: crop ? crop.sx : 0, sy: crop ? crop.sy : 0,
+      sw: crop ? crop.sw : srcW, sh: crop ? crop.sh : srcH
+    };
+  }
+
+  // 统一取帧绘制：按裁切区域裁切后再缩放到输出尺寸
+  function drawCaptured(cap, source) {
+    cap.ctx.drawImage(source, cap.sx, cap.sy, cap.sw, cap.sh, 0, 0, cap.outW, cap.outH);
+  }
+
+  function frameTime(seg, cap, i) {
+    return Math.min(seg.start + i / cap.fps, Math.max(0, state.duration - 0.002));
+  }
+
+  async function runFrames(seg, cap, onFrame, onProgress) {
+    let pending = seekTo(frameTime(seg, cap, 0));
+    for (let i = 0; i < cap.total; i++) {
+      const t = frameTime(seg, cap, i);
+      await pending;
+      drawCaptured(cap, els.video);
+      // 先把下一帧的 seek 发出去，再编码当前帧 —— 让解码与编码并行
+      pending = i + 1 < cap.total ? seekTo(frameTime(seg, cap, i + 1)) : null;
+      await onFrame(i, t);
+      if (onProgress && (i % 2 === 0 || i + 1 === cap.total)) onProgress(i + 1, cap.total);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  /* ---------- GIF ---------- */
+  async function encodeGifSeg(seg, onProgress) {
+    const s = state.settings;
+    const cap = captureSetup(seg);
+    const enc = new GIFCore.GifEncoder(cap.outW, cap.outH, { loop: s.loop });
+    const delayCs = Math.max(2, Math.round(100 / s.fps));
+    await runFramesAuto(seg, cap, () => {
+      const data = cap.ctx.getImageData(0, 0, cap.outW, cap.outH).data;
+      enc.addFrame(data, { delayCs, colors: s.colors, dither: s.dither, optimize: s.optimize });
+    }, onProgress);
+    const out = enc.finish();
+    return { files: [{ blob: new Blob([out], { type: 'image/gif' }), ext: 'gif' }], width: cap.outW, height: cap.outH, frames: cap.total };
+  }
+
+  /* ---------- PNG 分块（APNG 复用） ---------- */
+  function fourccArr(s) {
+    const a = new Uint8Array(4);
+    for (let i = 0; i < 4; i++) a[i] = s.charCodeAt(i) & 255;
+    return a;
+  }
+  function u32be(v) { const a = new Uint8Array(4); new DataView(a.buffer).setUint32(0, v >>> 0); return a; }
+  function u16be(v) { const a = new Uint8Array(2); new DataView(a.buffer).setUint16(0, v & 0xffff); return a; }
+  function concatBytes(list) {
+    let n = 0;
+    for (const a of list) n += a.length;
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const a of list) { out.set(a, o); o += a.length; }
+    return out;
+  }
+  function pngChunk(type, data) {
+    const out = new Uint8Array(12 + data.length);
+    const dv = new DataView(out.buffer);
+    dv.setUint32(0, data.length);
+    out.set(fourccArr(type), 4);
+    out.set(data, 8);
+    dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  }
+  function pngChunksFromBuffer(buf) {
+    let p = 8;
+    const idat = [];
+    while (p + 8 <= buf.length) {
+      const len = ((buf[p] << 24) | (buf[p + 1] << 16) | (buf[p + 2] << 8) | buf[p + 3]) >>> 0;
+      const type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+      if (type === 'IDAT') idat.push(buf.slice(p + 8, p + 8 + len));
+      p += 12 + len;
+      if (type === 'IEND') break;
+    }
+    return idat;
+  }
+  function canvasToPngBytes(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (!b) { reject(new Error('PNG 编码失败')); return; }
+        b.arrayBuffer().then((ab) => resolve(new Uint8Array(ab)));
+      }, 'image/png');
+    });
+  }
+
+  /* ---------- APNG ---------- */
+  async function encodeApngSeg(seg, onProgress) {
+    const cap = captureSetup(seg);
+    const frames = [];
+    await runFramesAuto(seg, cap, async () => {
+      const buf = await canvasToPngBytes(cap.canvas);
+      frames.push(pngChunksFromBuffer(buf));
+    }, onProgress);
+
+    const ihdr = new Uint8Array(13);
+    const dv = new DataView(ihdr.buffer);
+    dv.setUint32(0, cap.outW); dv.setUint32(4, cap.outH);
+    ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+
+    const parts = [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pngChunk('IHDR', ihdr)];
+    const actl = new Uint8Array(8);
+    new DataView(actl.buffer).setUint32(0, frames.length);
+    new DataView(actl.buffer).setUint32(4, 0);
+    parts.push(pngChunk('acTL', actl));
+
+    let seqNum = 0;
+    const den = Math.max(1, Math.round(cap.fps));
+    const makeFctl = () => {
+      const b = new Uint8Array(26);
+      const d = new DataView(b.buffer);
+      d.setUint32(0, seqNum++);
+      d.setUint32(4, cap.outW);
+      d.setUint32(8, cap.outH);
+      d.setUint32(12, 0);
+      d.setUint32(16, 0);
+      d.setUint16(20, 1);
+      d.setUint16(22, den);
+      b[24] = 0; b[25] = 0;
+      return pngChunk('fcTL', b);
+    };
+
+    parts.push(makeFctl());
+    parts.push(pngChunk('IDAT', concatBytes(frames[0])));
+    for (let i = 1; i < frames.length; i++) {
+      parts.push(makeFctl());
+      const body = concatBytes(frames[i]);
+      const fd = new Uint8Array(4 + body.length);
+      new DataView(fd.buffer).setUint32(0, seqNum++);
+      fd.set(body, 4);
+      parts.push(pngChunk('fdAT', fd));
+    }
+    parts.push(pngChunk('IEND', new Uint8Array(0)));
+
+    return {
+      files: [{ blob: new Blob([concatBytes(parts)], { type: 'image/apng' }), ext: 'png' }],
+      width: cap.outW, height: cap.outH, frames: frames.length
+    };
+  }
+
+  /* ---------- 动态 WebP（逐帧抽 VP8 数据重组 ANMF） ---------- */
+  function parseWebpStill(buf) {
+    let p = 12;
+    let alph = null, type = null, data = null;
+    while (p + 8 <= buf.length) {
+      const four = String.fromCharCode(buf[p], buf[p + 1], buf[p + 2], buf[p + 3]);
+      const size = (buf[p + 4] | (buf[p + 5] << 8) | (buf[p + 6] << 16) | (buf[p + 7] << 24)) >>> 0;
+      const chunk = buf.slice(p + 8, p + 8 + size);
+      if (four === 'ALPH') alph = chunk;
+      else if (four === 'VP8 ' || four === 'VP8L') { type = four; data = chunk; }
+      p += 8 + size + (size & 1);
+    }
+    return { alph, type, data };
+  }
+  function webpChunk(type, data) {
+    const pad = data.length & 1;
+    const out = new Uint8Array(8 + data.length + pad);
+    out.set(fourccArr(type), 0);
+    new DataView(out.buffer).setUint32(4, data.length, true);
+    out.set(data, 8);
+    return out;
+  }
+  function u24le(v) { return new Uint8Array([v & 255, (v >> 8) & 255, (v >> 16) & 255]); }
+
+  function qualityFromColors(colors) {
+    if (colors >= 256) return 0.95;
+    if (colors >= 128) return 0.86;
+    if (colors >= 64) return 0.74;
+    return 0.62;
+  }
+
+  async function encodeWebpSeg(seg, onProgress) {
+    const cap = captureSetup(seg);
+    const q = qualityFromColors(state.settings.colors);
+    const frames = [];
+    await runFramesAuto(seg, cap, async () => {
+      const blob = await new Promise((r) => cap.canvas.toBlob(r, 'image/webp', q));
+      if (!blob) throw new Error('WebP 编码失败');
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      const parsed = parseWebpStill(buf);
+      if (!parsed.type || !parsed.data) throw new Error('当前浏览器不支持 WebP 编码');
+      frames.push(parsed);
+    }, onProgress);
+
+    const hasAlpha = frames.some((f) => f.alph);
+    const vp8x = new Uint8Array(10);
+    vp8x[0] = 0x02 | (hasAlpha ? 0x10 : 0x00);
+    vp8x.set(u24le(cap.outW - 1), 4);
+    vp8x.set(u24le(cap.outH - 1), 7);
+
+    const anim = new Uint8Array(6);
+    new DataView(anim.buffer).setUint16(4, state.settings.loop ? 0 : 1, true);
+
+    const parts = [fourccArr('WEBP'), webpChunk('VP8X', vp8x), webpChunk('ANIM', anim)];
+    const frameMs = Math.max(10, Math.round(1000 / cap.fps));
+    for (const f of frames) {
+      const head = new Uint8Array(16);
+      head.set(u24le(0), 0);
+      head.set(u24le(0), 3);
+      head.set(u24le(cap.outW - 1), 6);
+      head.set(u24le(cap.outH - 1), 9);
+      head.set(u24le(frameMs), 12);
+      head[15] = 0x02; // 不做 alpha 混合，整帧覆盖
+      const subs = [];
+      if (f.alph) subs.push(webpChunk('ALPH', f.alph));
+      subs.push(webpChunk(f.type, f.data));
+      parts.push(webpChunk('ANMF', concatBytes([head, ...subs])));
+    }
+    const body = concatBytes(parts);
+    const riff = new Uint8Array(8 + body.length);
+    riff.set(fourccArr('RIFF'), 0);
+    new DataView(riff.buffer).setUint32(4, body.length, true);
+    riff.set(body, 8);
+
+    return {
+      files: [{ blob: new Blob([riff], { type: 'image/webp' }), ext: 'webp' }],
+      width: cap.outW, height: cap.outH, frames: frames.length
+    };
+  }
+
+  /* ---------- MP4 / MOV 封装 ---------- */
+  const MP4_MATRIX = concatBytes([
+    u32be(0x00010000), u32be(0), u32be(0),
+    u32be(0), u32be(0x00010000), u32be(0),
+    u32be(0), u32be(0), u32be(0x40000000)
+  ]);
+
+  function boxB(type, parts) {
+    const t = typeof type === 'string' ? fourccArr(type) : type;
+    const body = concatBytes(parts);
+    const out = new Uint8Array(8 + body.length);
+    new DataView(out.buffer).setUint32(0, out.length);
+    out.set(t, 0 + 4);
+    out.set(body, 8);
+    return out;
+  }
+  function textBytes(s) {
+    const a = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255;
+    return a;
+  }
+
+  function muxMp4(opts) {
+    const { width, height, fps, chunks, description, isMov, uuid } = opts;
+    const timescale = 1000000;
+    const delta = Math.max(1, Math.round(timescale / fps));
+    const durUs = chunks.length * delta;
+    const durMs = Math.round(durUs / 1000);
+    const sizes = chunks.map((c) => c.data.length);
+
+    const ftyp = isMov
+      ? boxB('ftyp', [fourccArr('qt  '), u32be(0x20050300), fourccArr('qt  ')])
+      : boxB('ftyp', [fourccArr('isom'), u32be(0x200), fourccArr('isom'), fourccArr('iso2'), fourccArr('avc1'), fourccArr('mp41')]);
+
+    const mdatStart = ftyp.length;
+    const chunkOffset = mdatStart + 8;
+
+    const avcC = boxB('avcC', [description]);
+    const avc1 = boxB('avc1', [
+      new Uint8Array(6), u16be(1), new Uint8Array(16),
+      u16be(width), u16be(height),
+      u32be(0x00480000), u32be(0x00480000), u32be(0),
+      u16be(1),
+      new Uint8Array(32),
+      u16be(0x0018), u16be(0xffff),
+      avcC
+    ]);
+
+    const stsd = boxB('stsd', [new Uint8Array(4), u32be(1), avc1]);
+    const stts = boxB('stts', [new Uint8Array(4), u32be(1), u32be(chunks.length), u32be(delta)]);
+    const keyIdx = [];
+    chunks.forEach((c, i) => { if (c.key) keyIdx.push(i + 1); });
+    if (!keyIdx.length) keyIdx.push(1);
+    const stss = boxB('stss', [new Uint8Array(4), u32be(keyIdx.length), concatBytes(keyIdx.map(u32be))]);
+    const stsc = boxB('stsc', [new Uint8Array(4), u32be(1), u32be(1), u32be(chunks.length), u32be(1)]);
+    const stsz = boxB('stsz', [new Uint8Array(4), u32be(0), u32be(chunks.length), concatBytes(sizes.map(u32be))]);
+    const stco = boxB('stco', [new Uint8Array(4), u32be(1), u32be(chunkOffset)]);
+    const stbl = boxB('stbl', [stsd, stts, stss, stsc, stsz, stco]);
+
+    const vmhd = boxB('vmhd', [new Uint8Array([0, 0, 0, 1]), new Uint8Array(8)]);
+    const dref = boxB('dref', [new Uint8Array(4), u32be(1), boxB('url ', [new Uint8Array([0, 0, 0, 1])])]);
+    const minf = boxB('minf', [vmhd, boxB('dinf', [dref]), stbl]);
+
+    const hdlr = boxB('hdlr', [new Uint8Array(4), u32be(0), fourccArr('vide'), new Uint8Array(12), textBytes('VideoHandler\0')]);
+    const mdhd = boxB('mdhd', [new Uint8Array(4), u32be(0), u32be(0), u32be(timescale), u32be(durUs), u16be(0x55c4), u16be(0)]);
+    const mdia = boxB('mdia', [mdhd, hdlr, minf]);
+
+    const tkhd = boxB('tkhd', [
+      new Uint8Array([0, 0, 0, 3]), u32be(0), u32be(0), u32be(1), u32be(0), u32be(durMs),
+      new Uint8Array(8), u16be(0), u16be(0), u16be(0), u16be(0), MP4_MATRIX,
+      u32be(width * 65536), u32be(height * 65536)
+    ]);
+
+    const mvhd = boxB('mvhd', [
+      new Uint8Array(4), u32be(0), u32be(0), u32be(1000), u32be(durMs),
+      u32be(0x00010000), u16be(0x0100), u16be(0), new Uint8Array(8),
+      MP4_MATRIX, new Uint8Array(24), u32be(2)
+    ]);
+
+    let udta = new Uint8Array(0);
+    if (isMov && uuid) {
+      const keyName = 'com.apple.quicktime.content.identifier';
+      const keyEntry = concatBytes([u32be(keyName.length + 8), fourccArr('mdta'), textBytes(keyName)]);
+      const keys = boxB('keys', [new Uint8Array(4), u32be(1), keyEntry]);
+      const dataBox = boxB('data', [new Uint8Array([0, 0, 0, 1]), u32be(0), textBytes(uuid)]);
+      const ilst = boxB('ilst', [boxB(new Uint8Array([0, 0, 0, 1]), [dataBox])]);
+      const metaHdlr = boxB('hdlr', [new Uint8Array(4), u32be(0), fourccArr('mdta'), new Uint8Array(12), new Uint8Array(0)]);
+      udta = boxB('udta', [boxB('meta', [new Uint8Array(4), metaHdlr, keys, ilst])]);
+    }
+
+    const moov = boxB('moov', [mvhd, boxB('trak', [tkhd, mdia]), udta]);
+    const mdatHeader = concatBytes([u32be(sizes.reduce((a, b) => a + b, 0) + 8), fourccArr('mdat')]);
+    return concatBytes([ftyp, mdatHeader, ...chunks.map((c) => c.data), moov]);
+  }
+
+  async function pickAvcConfig(width, height, fps) {
+    const cands = width >= 1280
+      ? ['avc1.640028', 'avc1.4d0028', 'avc1.42E028']
+      : ['avc1.42E01F', 'avc1.42001F', 'avc1.4d001F', 'avc1.64001F'];
+    const bitrate = Math.max(400000, Math.min(8000000, Math.round(width * height * fps * 0.12)));
+    for (const codec of cands) {
+      try {
+        const r = await VideoEncoder.isConfigSupported({ codec, width, height, bitrate, framerate: fps });
+        if (r && r.supported) return { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
+      } catch (e) {}
+    }
+    throw new Error('当前浏览器不支持 H.264 编码');
+  }
+
+  async function encodeH264(seg, onProgress, opts) {
+    opts = opts || {};
+    if (typeof VideoEncoder === 'undefined') throw new Error('当前浏览器不支持 WebCodecs，请用 Chrome / Edge / Safari 打开');
+    const cap = captureSetup(seg);
+    const cfg = await pickAvcConfig(cap.outW, cap.outH, cap.fps);
+
+    const chunks = [];
+    let description = null;
+    let encError = null;
+    const encoder = new VideoEncoder({
+      output: (chunk, meta) => {
+        const data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        chunks.push({ data, key: chunk.type === 'key' });
+        if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+          const d = meta.decoderConfig.description;
+          description = d instanceof ArrayBuffer
+            ? new Uint8Array(d.slice(0))
+            : new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+        }
+      },
+      error: (e) => { encError = e; }
+    });
+    encoder.configure(cfg);
+
+    try {
+      await runFramesAuto(seg, cap, async (i) => {
+        const frame = new VideoFrame(cap.canvas, { timestamp: i * Math.round(1e6 / cap.fps), duration: Math.round(1e6 / cap.fps) });
+        encoder.encode(frame, { keyFrame: i % Math.max(1, Math.round(cap.fps * 2)) === 0 });
+        frame.close();
+        while (encoder.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 4));
+        if (encError) throw encError;
+      }, onProgress);
+      await encoder.flush();
+    } finally {
+      try { encoder.close(); } catch (e) {}
+    }
+    if (encError) throw encError;
+    if (!chunks.length) throw new Error('没有编码出任何帧');
+    if (!description) throw new Error('缺少 H.264 编码参数（avcC）');
+
+    const bytes = muxMp4({
+      width: cap.outW, height: cap.outH, fps: cap.fps,
+      chunks, description, isMov: !!opts.isMov, uuid: opts.uuid
+    });
+    return { bytes, width: cap.outW, height: cap.outH, frames: chunks.length, cap };
+  }
+
+  async function encodeMp4Seg(seg, onProgress) {
+    const r = await encodeH264(seg, onProgress, { isMov: false });
+    return {
+      files: [{ blob: new Blob([r.bytes], { type: 'video/mp4' }), ext: 'mp4', kind: 'video' }],
+      width: r.width, height: r.height, frames: r.frames
+    };
+  }
+
+  /* ---------- JPEG + EXIF（实况照片静态帧） ---------- */
+  function buildExifBlock(uuid) {
+    const idBytes = textBytes(uuid);
+    const mnValue = concatBytes([new Uint8Array([0, 0, 0, 0x11]), idBytes]);
+
+    // MakerNote：Apple iOS 头 + 内嵌 TIFF 头 + 单条目 IFD（tag 0x0011 ContentIdentifier）
+    const mnHeader = textBytes('Apple iOS\0'); // 10
+    const innerIfd = new Uint8Array(2 + 12 + 4);
+    const idv = new DataView(innerIfd.buffer);
+    idv.setUint16(0, 1);
+    idv.setUint16(2, 0x0011);
+    idv.setUint16(4, 7);
+    idv.setUint32(6, mnValue.length);
+    idv.setUint32(10, 26); // 数据相对 MakerNote 内 TIFF 起点（第 10 字节）的偏移
+    idv.setUint32(14, 0);
+    const makerNote = concatBytes([mnHeader, textBytes('MM'), u16be(0x002a), u32be(8), innerIfd, mnValue]);
+
+    // TIFF：IFD0 指向 ExifIFD，ExifIFD 指向 MakerNote
+    const tiffHead = concatBytes([textBytes('MM'), u16be(0x002a), u32be(8)]);
+    const ifd0 = new Uint8Array(2 + 12 + 4);
+    const v0 = new DataView(ifd0.buffer);
+    v0.setUint16(0, 1);
+    v0.setUint16(2, 0x8769);
+    v0.setUint16(4, 4);
+    v0.setUint32(6, 1);
+    v0.setUint32(10, 26);
+    v0.setUint32(14, 0);
+
+    const exifIfd = new Uint8Array(2 + 12 + 4);
+    const v1 = new DataView(exifIfd.buffer);
+    v1.setUint16(0, 1);
+    v1.setUint16(2, 0x927c);
+    v1.setUint16(4, 7);
+    v1.setUint32(6, makerNote.length);
+    v1.setUint32(10, 44);
+    v1.setUint32(14, 0);
+
+    const tiff = concatBytes([tiffHead, ifd0, exifIfd, makerNote]);
+    const payload = concatBytes([textBytes('Exif\0\0'), tiff]);
+    const len = payload.length + 2;
+    const app1 = new Uint8Array(2 + 2 + payload.length);
+    app1[0] = 0xff; app1[1] = 0xe1;
+    new DataView(app1.buffer).setUint16(2, len);
+    app1.set(payload, 4);
+    return app1;
+  }
+
+  async function makeLiveJpeg(cap, uuid) {
+    const blob = await new Promise((r) => cap.canvas.toBlob(r, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('JPEG 编码失败');
+    const src = new Uint8Array(await blob.arrayBuffer());
+    if (!(src[0] === 0xff && src[1] === 0xd8)) return src;
+    const app1 = buildExifBlock(uuid);
+    return concatBytes([src.subarray(0, 2), app1, src.subarray(2)]);
+  }
+
+  function newUuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().toUpperCase();
+    const b = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.fill(Math.random() * 255);
+    const hex = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`.toUpperCase();
+  }
+
+  /* ---------- 实况照片（JPEG + MOV 配对） ---------- */
+  async function encodeLiveSeg(seg, onProgress) {
+    const uuid = newUuid();
+    const r = await encodeH264(seg, onProgress, { isMov: true, uuid });
+
+    // 重新对齐到起始帧做静态图
+    await seekTo(seg.start);
+    drawCaptured(r.cap, els.video);
+    const jpeg = await makeLiveJpeg(r.cap, uuid);
+
+    return {
+      files: [
+        { blob: new Blob([jpeg], { type: 'image/jpeg' }), ext: 'jpg', kind: 'image', suffix: '_实况' },
+        { blob: new Blob([r.bytes], { type: 'video/quicktime' }), ext: 'mov', kind: 'video', suffix: '_实况' }
+      ],
+      width: r.width, height: r.height, frames: r.frames
+    };
+  }
+
+  /* ---------- 分发 ---------- */
+  async function encodeSegment(seg, onProgress) {
+    const fmt = state.settings.format || 'gif';
+    if (fmt === 'webp') return encodeWebpSeg(seg, onProgress);
+    if (fmt === 'apng') return encodeApngSeg(seg, onProgress);
+    if (fmt === 'mp4') return encodeMp4Seg(seg, onProgress);
+    if (fmt === 'live') return encodeLiveSeg(seg, onProgress);
+    return encodeGifSeg(seg, onProgress);
+  }
+
+  els.btnExportAll.addEventListener('click', async () => {
+    if (state.exporting || !state.segments.length) return;
+    await exportSegments(state.segments.slice());
+  });
+
+  async function exportSegments(list) {
+    state.exporting = true;
+    hideHoverPrev();
+    syncExportBtn();
+    const prevTime = els.video.currentTime;
+    els.video.pause();
+    clearResults();
+    activateTab('segs');
+
+    try {
+      for (let i = 0; i < list.length; i++) {
+        const seg = list[i];
+        setProgress(i, list.length, 0, 1, `正在编码片段 ${i + 1}/${list.length}…`);
+        const res = await encodeSegment(seg, (f, total) => {
+          setProgress(i, list.length, f, total, `片段 ${i + 1}/${list.length} · 帧 ${f}/${total}`);
+        });
+        const base = `${state.fileName}_片段${String(i + 1).padStart(2, '0')}`;
+        for (const f of res.files) {
+          state.results.push({
+            name: `${base}${f.suffix || ''}.${f.ext}`,
+            blob: f.blob, kind: f.kind || 'image',
+            width: res.width, height: res.height, frames: res.frames
+          });
+        }
+        renderResults();
+      }
+      toast(`已生成 ${state.results.length} 个文件`);
+      if (state.results.length) activateTab('res');
+    } catch (err) {
+      console.error(err);
+      toast('导出出错了：' + (err && err.message ? err.message : '未知错误'));
+    } finally {
+      state.exporting = false;
+      hideProgress();
+      syncExportBtn();
+      await seekTo(prevTime);
+    }
+  }
+
+  function clearResults() {
+    state.results.forEach(r => { if (r.url) URL.revokeObjectURL(r.url); });
+    state.results = [];
+    renderResults();
+  }
+
+  function renderResults() {
+    els.resCount.textContent = state.results.length;
+    if (!state.results.length) {
+      els.results.innerHTML = '<div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>';
+      els.zipWrap.style.display = 'none';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    state.results.forEach((r) => {
+      if (!r.url) r.url = URL.createObjectURL(r.blob);
+      const item = document.createElement('div');
+      item.className = 'res-item';
+
+      const img = document.createElement(r.kind === 'video' ? 'video' : 'img');
+      img.src = r.url;
+      if (r.kind === 'video') {
+        img.muted = true; img.loop = true; img.playsInline = true;
+        img.preload = 'metadata';
+        img.addEventListener('mouseenter', () => { img.play().catch(() => {}); });
+        img.addEventListener('mouseleave', () => { img.pause(); });
+      } else {
+        img.alt = r.name;
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'res-meta';
+      const nm = document.createElement('div');
+      nm.className = 'res-name'; nm.textContent = r.name;
+      const sub = document.createElement('div');
+      sub.className = 'res-sub';
+      const dim = r.width ? `${r.width}×${r.height} · ` : '';
+      sub.textContent = `${dim}${r.frames ? r.frames + ' 帧 · ' : ''}${bytes(r.blob.size)}`;
+      const acts = document.createElement('div');
+      acts.className = 'res-actions';
+      const a = document.createElement('a');
+      a.href = r.url; a.download = r.name; a.textContent = '下载 GIF';
+      acts.appendChild(a);
+
+      meta.append(nm, sub, acts);
+      item.append(img, meta);
+      frag.appendChild(item);
+    });
+    els.results.replaceChildren(frag);
+    els.zipWrap.style.display = 'block';
+  }
+
+  /* ---- ZIP（store 模式，不压缩，GIF 本身已压缩） ---- */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+    const d = new Date();
+    const dosTime = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff;
+    const dosDate = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+
+    files.forEach((f) => {
+      const name = enc.encode(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + name.length);
+      const dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, dosTime, true);
+      dv.setUint16(12, dosDate, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(name, 30);
+
+      const cd = new Uint8Array(46 + name.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(name, 46);
+
+      chunks.push(lh, data);
+      central.push(cd);
+      offset += lh.length + data.length;
+    });
+
+    let cdSize = 0;
+    central.forEach(c => cdSize += c.length);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    const all = chunks.concat(central, [eocd]);
+    let total = 0;
+    all.forEach(p => total += p.length);
+    const out = new Uint8Array(total);
+    let o = 0;
+    all.forEach(p => { out.set(p, o); o += p.length; });
+    return new Blob([out], { type: 'application/zip' });
+  }
+
+  els.btnZip.addEventListener('click', async () => {
+    if (!state.results.length) return;
+    const files = [];
+    for (let i = 0; i < state.results.length; i++) {
+      const r = state.results[i];
+      const buf = new Uint8Array(await r.blob.arrayBuffer());
+      files.push({ name: r.name, data: buf });
+    }
+    const zip = makeZip(files);
+    downloadBlob(zip, `${state.fileName}_GIF合集.zip`);
+  });
+
+  function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6000);
+  }
+
+  /* ================= 拖放 & 自适应 ================= */
+  ['dragenter', 'dragover'].forEach(ev => {
+    els.videoWrap.addEventListener(ev, (e) => { e.preventDefault(); els.dropzone.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    els.videoWrap.addEventListener(ev, (e) => {
+      e.preventDefault();
+      if (ev === 'dragleave' && e.target !== els.videoWrap) return;
+      els.dropzone.classList.remove('drag');
+    });
+  });
+  els.videoWrap.addEventListener('drop', (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+  els.dropzone.addEventListener('click', pickFile);
+  $('btnPickFile').addEventListener('click', pickFile);
+
+  let rzTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => { drawRuler(); renderSegments(); }, 120);
+  });
+
+  /* ================= 启动 ================= */
+  // 拖拽到页面任意位置都能导入
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    if (e.target === els.videoWrap || els.videoWrap.contains(e.target)) return;
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  loadSettings();
+  applyFormatUI();
+  drawRuler();
+  renderSegments();
+  els.tcTotal.textContent = '00:00.00';
+
+  // 供调试/自动化测试使用
+  /* ---------- 窄屏标签切换 ---------- */
+  function activateTab(key) {
+    const tabs = $('sideTabs');
+    if (!tabs || !key) return;
+    if (window.innerWidth > 900) return;
+    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === key));
+    document.querySelectorAll('.side .card[data-card]').forEach((c) => {
+      c.classList.toggle('act', c.dataset.card === key);
+    });
+  }
+
+  (function initTabs() {
+    const tabs = $('sideTabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      activateTab(btn.dataset.tab);
+    });
+  })();
+
+  // 版本号以 version.js 为准，缺失时保留 HTML 内的兜底值
+  (function syncVersion() {
+    if (typeof APP_VERSION === 'string' && APP_VERSION) {
+      const chip = document.querySelector('.brand .ver');
+      if (chip) chip.textContent = APP_VERSION;
+      document.title = `ClipSnap 撷帧 ${APP_VERSION} · 视频片段批量导出 GIF / 实况`;
+    }
+  })();
+
+  window.__app = { state, exportSegments, addSegment, makeZip, seekTo, renderSegments, getMp4Index };
+})();
+</script>
+</body>
+</html>
