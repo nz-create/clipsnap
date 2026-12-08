@@ -378,10 +378,10 @@
   /* ---------- 侧栏 ---------- */
   .side{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;}
   .side .card{flex:none;}
-  .side .card-segs{flex:1 1 auto;min-height:118px;display:flex;flex-direction:column;}
-  .side .card-segs .seg-list{flex:1 1 auto;min-height:0;max-height:none;}
-  .side .card-res{flex:0 1 auto;min-height:86px;display:flex;flex-direction:column;}
-  .side .card-res .results{flex:1 1 auto;min-height:0;overflow:auto;}
+  .side .card-segs{flex:0 0 auto;display:flex;flex-direction:column;}
+  .side .card-segs .seg-list{flex:0 0 auto;min-height:0;max-height:290px;}
+  .side .card-res{flex:0 0 auto;display:flex;flex-direction:column;}
+  .side .card-res .results{flex:0 0 auto;min-height:0;max-height:none;overflow:visible;}
 
   /* 侧栏标签（仅窄屏显示） */
   .side-tabs{display:none;gap:6px;flex:none;}
@@ -536,17 +536,110 @@
   .res-meta{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;}
   .res-name{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .res-sub{font-size:11px;color:var(--muted);}
+  .res-warn{font-size:11px;line-height:1.45;color:#f0a02a;margin-top:3px;}
+
+  /* 结果大图预览 */
+  .res-item img, .res-item video{cursor:zoom-in;}
+  .lb-mask{
+    position:fixed;inset:0;z-index:180;display:none;flex-direction:column;
+    background:rgba(4,6,10,.9);backdrop-filter:blur(4px);
+  }
+  .lb-mask.on{display:flex;}
+  .lb-bar{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);
+    color:#cfd6e2;font-size:12.5px;
+  }
+  .lb-name{font-weight:600;color:#eef2f8;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lb-meta{color:#8d99ac;font-variant-numeric:tabular-nums;}
+  .lb-dl{
+    margin-left:auto;text-decoration:none;color:#0b0f16;background:var(--accent,#6ea8ff);
+    border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:600;
+  }
+  .lb-x{
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe6f1;
+    width:34px;height:34px;border-radius:9px;font-size:14px;cursor:pointer;
+  }
+  .lb-x:hover{background:rgba(255,255,255,.12);}
+  .lb-stage{
+    flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:18px;overflow:auto;cursor:zoom-out;
+  }
+  .lb-stage img, .lb-stage video{
+    width:100%;height:100%;object-fit:contain;display:block;
+    border-radius:8px;image-rendering:auto;
+  }
+  @media (max-width:900px){
+    .lb-name{max-width:38vw;}
+    .lb-stage{padding:10px;}
+  }
   .res-actions{display:flex;gap:8px;margin-top:2px;}
   .res-actions a{
     font-size:11.5px;color:var(--accent-2);text-decoration:none;
     border:1px solid #2d3a4e;border-radius:6px;padding:2px 7px;
   }
   .res-actions a:hover{background:#1b2431;}
+  .res-actions .mini{
+    font:inherit;font-size:11.5px;color:var(--accent-2);background:transparent;
+    border:1px solid #2d3a4e;border-radius:6px;padding:2px 7px;cursor:pointer;
+  }
+  .res-actions .mini:hover{background:#1b2431;}
+
+  /* 导出动作区：紧贴结果栏 */
+  .export-action{
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+  }
+  .ea-meta{display:flex;align-items:center;gap:7px;margin-bottom:8px;min-width:0;}
+  .ea-sum{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fmt-badge{
+    flex:none;display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;
+    padding:2px 6px;border-radius:5px;color:#ffd9a8;background:#3a2712;border:1px solid #5a3d1c;
+  }
+  .fmt-badge.sm{font-size:9.5px;padding:1px 5px;}
+
+  /* 结果批次 */
+  .batch{border:1px solid var(--line-soft);border-radius:11px;padding:9px;background:#0f131a;}
+  .batch + .batch{margin-top:10px;}
+  .bat-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px;}
+  .bat-time{font-size:11px;color:#5d6678;}
+  .bat-sum{font-size:11px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bat-act{display:flex;gap:6px;margin-left:auto;flex:none;}
+  .bat-act .mini{
+    font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #2d3a4e;
+    background:#151a23;color:var(--accent-2);cursor:pointer;font-family:inherit;
+  }
+  .bat-act .mini:hover{background:#1b2431;}
+  .bat-act .mini.del{color:var(--muted);}
+  .bat-act .mini.del:hover{color:#ff8f8f;border-color:#5a2b2b;}
+  .batch .res-item{background:#12161e;}
+  .batch .res-item + .res-item{margin-top:8px;}
+  .res-badge-line{display:flex;align-items:center;gap:6px;min-width:0;}
 
   .foot-note{font-size:11px;color:#5d6678;line-height:1.5;}
   .foot-note code{background:#1a202b;padding:1px 5px;border-radius:4px;color:#8d99ac;}
 
   .track-wrap{position:relative;}
+  /* 导出 / 打包处理中：时间轴显示「处理中」光标，并暂时锁住拖动 */
+  /* 处理中：自定义光标（进度环 + 锁），配合跟随提示说明当前不可操作 */
+  body.is-busy .timeline, body.is-busy .timeline *{
+    cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%230d1119' fill-opacity='0.9'/><path d='M16 3a13 13 0 1 1-9.19 3.81' fill='none' stroke='%236ea8ff' stroke-width='3' stroke-linecap='round'/><rect x='10.5' y='14.5' width='11' height='8.5' rx='2.2' fill='%23eef2f8'/><path d='M13 14.5v-2.6a3 3 0 0 1 6 0v2.6' fill='none' stroke='%23eef2f8' stroke-width='2.2' stroke-linecap='round'/></svg>") 16 16, not-allowed !important;
+  }
+  body.is-busy #track, body.is-busy .ruler{pointer-events:none;}
+  body.is-busy #trackWrap{opacity:.72;transition:opacity .15s ease;}
+  .busy-hint{
+    position:fixed;left:0;top:0;z-index:200;pointer-events:none;
+    display:none;align-items:center;gap:6px;
+    padding:6px 10px;border-radius:8px;white-space:nowrap;
+    background:#101722;border:1px solid #33415a;color:#dfe6f1;
+    font-size:12px;line-height:1.3;box-shadow:0 10px 24px rgba(0,0,0,.5);
+  }
+  .busy-hint.on{display:flex;}
+  .busy-hint i{
+    width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+    border:2px solid rgba(110,168,255,.35);border-top-color:#6ea8ff;
+    animation:busySpin .7s linear infinite;
+  }
+  @keyframes busySpin{to{transform:rotate(360deg);}}
   .prev-video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;}
   .hover-prev{
     position:absolute;bottom:calc(100% + 8px);left:0;
@@ -559,6 +652,23 @@
   }
   .hover-prev.on{opacity:1;transform:translateY(0);}
   .hover-prev canvas{display:block;border-radius:5px;background:#000;}
+  .hp-live{display:none;position:relative;overflow:hidden;border-radius:5px;background:#000;}
+  .hp-live video{position:absolute;left:0;top:0;max-width:none;max-height:none;object-fit:fill;}
+  .hover-prev.mode-live canvas{display:none;}
+  .hover-prev.mode-live .hp-live{display:block;}
+  .hp-mode{
+    display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
+    border:1px solid var(--line);background:var(--bg-soft);
+  }
+  .hp-mode button{
+    font:inherit;font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer;
+    border:0;background:transparent;color:var(--muted);
+  }
+  .hp-mode button.on{background:#243043;color:#e8eef8;}
+  .out-hint{font-size:11px;color:#8b93a7;margin-left:6px;font-weight:400;letter-spacing:0}
+  .out-hint.warn{color:#f0a355}
+  .hp-mode.off{display:none;}
+  @media (hover:none){ .hp-mode{display:none;} }
   .hp-time{
     display:block;text-align:center;font-size:10.5px;color:#9aa5b8;
     padding:3px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:.3px;
@@ -636,6 +746,20 @@
     .track{height:62px;}
     .timeline{padding:4px 8px 7px;}
     .tl-hint{font-size:11px;}
+    /* 窄屏：导出动作区吸附在卡片底部，滚动设置项时始终可点 */
+    .export-action{
+      position:sticky;bottom:-1px;z-index:6;
+      margin:10px -12px -12px;padding:10px 12px 12px;
+      background:#0f131a;border-top:1px solid var(--line-soft);
+      box-shadow:0 -10px 18px rgba(0,0,0,.45);
+    }
+    #exportHint{display:none;}
+    #fastNote{display:none;}
+    .res-item{grid-template-columns:74px 1fr;gap:9px;}
+    .res-item img,.res-item video{width:74px;height:56px;}
+    .res-name{white-space:normal;word-break:break-all;line-height:1.35;}
+
+    .export-action .progress-text{font-size:11px;}
   }
 
   @media (max-width:900px) and (max-height:700px){
@@ -700,7 +824,7 @@
   <div class="brand">
     <div class="logo">CS</div>
     <h1>ClipSnap <span class="cn">截影</span></h1>
-    <span class="ver">v1.6.7</span>
+    <span class="ver">v1.6.16</span>
   </div>
   <div class="head-actions">
     <label class="lang-wrap" title="Language / 语言">
@@ -713,9 +837,6 @@
     </label>
     <a class="btn ghost" href="./intro.html" id="lnkIntro">介绍</a>
     <button class="btn ghost" id="btnPickFile">导入视频</button>
-    <button class="btn primary btn-progress" id="btnExportAll" disabled aria-busy="false">
-      <i class="fill" aria-hidden="true"></i><span class="lbl">导出全部</span>
-    </button>
   </div>
 </header>
 
@@ -779,12 +900,14 @@
         </div>
         <div class="hover-prev" id="hoverPrev">
           <canvas id="hoverCanvas"></canvas>
+          <div class="hp-live" id="hpLive"><video id="hoverVideo" muted playsinline preload="auto"></video></div>
           <span class="hp-time" id="hoverTime">00:00.00</span>
         </div>
       </div>
       <div class="tl-hint">
         <span class="hint-main">在轨道上<b style="color:#98a3b6">拖拽框选</b>片段 · 拖动片段左右边缘微调 · <span class="touch-only">长按片段可删除</span><span class="kbd-only"><kbd>Del</kbd> 删除选中</span></span>
-        <button class="chip on" id="btnHover"><i></i>悬停预览<span class="help" tabindex="0">?<span class="tip">鼠标在时间轴上移动时，浮窗实时显示该位置的画面帧；鼠标移出时间轴立即隐藏。关闭后不再解码预览帧，可省一点性能。</span></span></button>
+        <button class="chip on" id="btnHover"><i></i>悬停预览<span class="help" tabindex="0">?<span class="tip">鼠标在时间轴上移动时，浮窗显示该位置的画面；鼠标移出时间轴立即隐藏。关闭后不再显示预览，可省一点性能。</span></span></button>
+        <span class="hp-mode" id="hpMode"><button type="button" data-mode="still">静态帧</button><button type="button" data-mode="live">实时播放</button></span>
         <span id="zoomInfo"></span>
       </div>
     </div>
@@ -813,15 +936,13 @@
           <button class="btn ghost" id="btnEvenSplit" disabled>应用</button>
           <button class="btn ghost" id="btnClearAll" disabled style="margin-left:auto">清空</button>
         </div>
-        <div class="progress" id="progress"><i id="progressInner"></i></div>
-        <div class="progress-text" id="progressText"></div>
-      </div>
+        </div>
     </div>
 
     <div class="card card-set" data-card="set">
       <div class="card-head"><h2>导出设置</h2></div>
       <div class="field">
-        <div class="field-label">导出格式 <b id="lblFormat">GIF 动图</b></div>
+        <div class="field-label">导出格式</div>
         <select id="selFormat">
           <option value="gif" selected>GIF 动图</option>
           <option value="webp">动态 WebP（更小更清晰）</option>
@@ -844,9 +965,12 @@
           </select>
         </div>
         <div class="field">
-          <div class="field-label">宽度 <b id="lblWidth">400px</b><span class="help" tabindex="0">?<span class="tip">导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。</span></span></div>
+          <div class="field-label">宽度 <b id="lblWidth">400px</b><span class="out-hint" id="lblOut"></span><span class="help" tabindex="0">?<span class="tip">导出画面的宽度，高度按原比例或裁切比例自动计算。400px 适合聊天与网页，640px 适合幻灯片和大屏查看，320px 以下体积最小。</span></span></div>
           <select id="selWidth">
             <option value="0">原始尺寸</option>
+            <option value="1280">1280px</option>
+            <option value="1024">1024px</option>
+            <option value="800">800px</option>
             <option value="640">640px</option>
             <option value="480">480px</option>
             <option value="400" selected>400px</option>
@@ -881,12 +1005,26 @@
       </div>
       <div class="foot-note" id="formatHint" style="margin-top:10px"></div>
       <div class="foot-note" id="fastNote" style="margin-top:6px"></div>
+
+      <div class="export-action">
+        <div class="ea-meta">
+          <span class="fmt-badge" id="eaBadge">GIF</span>
+          <span class="ea-sum" id="eaSum">12fps · 400px</span>
+        </div>
+        <div class="progress" id="progress"><i id="progressInner"></i></div>
+        <div class="progress-text" id="progressText"></div>
+        <button class="btn primary btn-progress" id="btnExportAll" style="width:100%;justify-content:center" disabled aria-busy="false">
+          <i class="fill" aria-hidden="true"></i><span class="lbl">导出全部</span>
+        </button>
+        <div class="foot-note" id="exportHint" style="margin-top:8px">导出在这里完成，结果就在下面这一栏。</div>
+      </div>
     </div>
 
     <div class="card card-res" data-card="res">
       <div class="card-head">
         <h2>导出结果</h2>
         <span class="count" id="resCount">0</span>
+        <button class="btn ghost" id="btnClearResults" style="display:none;margin-left:auto;padding:4px 10px;font-size:12px">清空</button>
       </div>
       <div class="results" id="results">
         <div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>
@@ -911,6 +1049,15 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="lb-mask" id="lbMask" aria-hidden="true">
+  <div class="lb-bar">
+    <span class="lb-name" id="lbName"></span>
+    <span class="lb-meta" id="lbMeta"></span>
+    <a class="lb-dl" id="lbDl" href="#" download>下载</a>
+    <button class="lb-x" id="lbClose" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage"></div>
+</div>
 <input type="file" id="fileInput" accept="video/*" style="display:none">
 
 <script src="./version.js"></script>
@@ -1273,9 +1420,10 @@
     exporting: false,
     zipping: false,
     results: [],
+    batches: [],
     seq: 0,
     settings: {
-      fps: 12, width: 400, colors: 128, dither: true, optimize: true, loop: true, hover: true, format: 'gif',
+      fps: 12, width: 400, colors: 128, dither: true, optimize: true, loop: true, hover: true, hoverMode: 'live', format: 'gif',
       crop: { on: false, ratio: 'free', box: { x: 0.15, y: 0.15, w: 0.7, h: 0.7 } }
     }
   };
@@ -1294,10 +1442,12 @@
     btnExportAll: $('btnExportAll'), btnClearAll: $('btnClearAll'), btnEvenSplit: $('btnEvenSplit'),
     progress: $('progress'), progressInner: $('progressInner'), progressText: $('progressText'),
     results: $('results'), resCount: $('resCount'), zipWrap: $('zipWrap'), btnZip: $('btnZip'),
+    btnClearResults: $('btnClearResults'),
     fileInput: $('fileInput'), toast: $('toast'), zoomInfo: $('zoomInfo'),
     dlgMask: $('dlgMask'), dlgTitle: $('dlgTitle'), dlgSub: $('dlgSub'),
     dlgCancel: $('dlgCancel'), dlgOk: $('dlgOk'),
     prevVideo: $('prevVideo'), trackWrap: $('trackWrap'), hoverPrev: $('hoverPrev'),
+    hoverVideo: $('hoverVideo'), hpLive: $('hpLive'), hpMode: $('hpMode'),
     hoverCanvas: $('hoverCanvas'), hoverTime: $('hoverTime'), btnHover: $('btnHover')
   };
 
@@ -1359,6 +1509,7 @@
   if (els.dlgOk) els.dlgOk.addEventListener('click', () => closeDialog(true));
   if (els.dlgMask) els.dlgMask.addEventListener('click', (e) => { if (e.target === els.dlgMask) closeDialog(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlgResolve) closeDialog(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveWork(); });
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ================= 载入视频 ================= */
@@ -1367,10 +1518,13 @@
     if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
   });
 
-  function loadFile(file) {
+  let pendingRestore = null;
+
+  function loadFile(file, opts) {
     if (!file.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name)) {
       toast('请选择视频文件'); return;
     }
+    const restoring = !!(opts && opts.restore);
     if (state.url) URL.revokeObjectURL(state.url);
     state.file = file;
     mp4Cache = { file: null, index: null };
@@ -1384,9 +1538,143 @@
     updateFastNote();
     els.prevVideo.src = state.url;
     els.prevVideo.load();
+    if (els.hoverVideo) {
+      els.hoverVideo.pause();
+      els.hoverVideo.src = state.url;
+      els.hoverVideo.load();
+      hp.liveSrc = state.url;
+    }
     hideHoverPrev();
     els.dropzone.classList.add('hide');
+    if (!restoring) { lastSavedFileKey = ''; scheduleSave(); }
   }
+
+  /* ================= 刷新不丢失：工作内容存 IndexedDB ================= */
+  const WORK_DB = 'clipsnap-work', WORK_STORE = 'kv';
+  const RESULT_QUOTA = 150 * 1024 * 1024;
+  let workDB = null, saveTimer = null, lastSavedFileKey = '';
+
+  function openWorkDB() {
+    if (workDB) return Promise.resolve(workDB);
+    return new Promise((res, rej) => {
+      let r;
+      try { r = indexedDB.open(WORK_DB, 1); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains(WORK_STORE)) db.createObjectStore(WORK_STORE);
+      };
+      r.onsuccess = () => { workDB = r.result; res(workDB); };
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function idbPut(key, val) {
+    return openWorkDB().then((db) => new Promise((res, rej) => {
+      const tx = db.transaction(WORK_STORE, 'readwrite');
+      tx.objectStore(WORK_STORE).put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    })).catch(() => false);
+  }
+  function idbGet(key) {
+    return openWorkDB().then((db) => new Promise((res, rej) => {
+      const tx = db.transaction(WORK_STORE, 'readonly');
+      const rq = tx.objectStore(WORK_STORE).get(key);
+      rq.onsuccess = () => res(rq.result || null);
+      rq.onerror = () => rej(rq.error);
+    })).catch(() => null);
+  }
+  function idbDel(key) {
+    return openWorkDB().then((db) => new Promise((res) => {
+      const tx = db.transaction(WORK_STORE, 'readwrite');
+      tx.objectStore(WORK_STORE).delete(key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    })).catch(() => false);
+  }
+
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveWork, 700);
+  }
+
+  async function saveWork() {
+    saveTimer = null;
+    if (!state.file) return;
+    const key = [state.file.name, state.file.size, state.file.lastModified || 0].join('|');
+    if (key !== lastSavedFileKey) {
+      const ok = await idbPut('video', {
+        name: state.file.name, type: state.file.type, size: state.file.size,
+        lastModified: state.file.lastModified || 0, blob: state.file
+      });
+      if (ok) lastSavedFileKey = key;
+    }
+    await idbPut('work', {
+      segs: state.segments.map((s) => ({ start: s.start, end: s.end, color: s.color })),
+      selected: state.selectedId,
+      fileName: state.fileName,
+      time: els.video.currentTime || 0,
+      duration: state.duration || 0,
+      savedAt: Date.now()
+    });
+    let total = 0;
+    for (const r of state.results) total += r.blob ? r.blob.size : 0;
+    if (total && total <= RESULT_QUOTA) {
+      await idbPut('results', {
+        list: state.results.map((r) => ({
+          name: r.name, kind: r.kind, fmt: r.fmt, ext: r.ext,
+          width: r.width, height: r.height, frames: r.frames,
+          batchId: r.batchId, warn: r.warn, mode: r.mode, blob: r.blob
+        })),
+        batches: state.batches.slice()
+      });
+    } else if (!total) {
+      await idbDel('results');
+    }
+  }
+
+  function applyRestore(p) {
+    const w = (p && p.work) || {};
+    const segs = (w.segs || [])
+      .filter((s) => s && isFinite(s.start) && isFinite(s.end))
+      .map((s, i) => ({
+        id: 's' + (++state.seq),
+        start: clamp(s.start, 0, state.duration),
+        end: clamp(s.end, 0, state.duration),
+        color: s.color || COLORS[i % COLORS.length]
+      }))
+      .filter((s) => s.end - s.start > 0.02)
+      .sort((a, b) => a.start - b.start);
+    state.segments = segs;
+    state.selectedId = segs[0] ? segs[0].id : null;
+
+    const rs = p && p.results;
+    if (rs && Array.isArray(rs.list) && rs.list.length) {
+      state.batches = Array.isArray(rs.batches) ? rs.batches.slice() : [];
+      state.results = rs.list.filter((r) => r && r.blob).map((r) => ({ ...r, url: URL.createObjectURL(r.blob) }));
+    }
+    renderSegments();
+    renderResults();
+    syncExportBtn();
+    const t = Math.min(w.time || 0, Math.max(0, state.duration - 0.06));
+    if (t > 0.05) seekTo(t);
+    toast('已恢复上次的工作');
+  }
+
+  async function restoreWork() {
+    let v = null, work = null;
+    try { v = await idbGet('video'); work = await idbGet('work'); } catch (e) { return; }
+    if (!v || !v.blob || !work) return;
+    let file;
+    try { file = new File([v.blob], v.name, { type: v.type || 'video/mp4', lastModified: v.lastModified || Date.now() }); }
+    catch (e) { return; }
+    pendingRestore = { work, results: await idbGet('results') };
+    lastSavedFileKey = [v.name, v.size, v.lastModified || 0].join('|');
+    loadFile(file, { restore: true });
+  }
+
+  // 页面加载后尝试恢复上次的工作（等主界面初始化完成）
+  setTimeout(() => { restoreWork(); }, 80);
 
   els.video.addEventListener('loadedmetadata', () => {
     els.videoWrap.classList.remove('empty');
@@ -1403,7 +1691,13 @@
     renderSegments();
     syncExportBtn();
     syncCropLayer();
-    if (!state.segments.length) autoFirstSegment();
+    if (pendingRestore) {
+      const p = pendingRestore;
+      pendingRestore = null;
+      applyRestore(p);
+    } else if (!state.segments.length) {
+      autoFirstSegment();
+    }
   });
 
   els.video.addEventListener('error', () => {
@@ -1481,6 +1775,7 @@
     els.segCount.textContent = state.segments.length + ' 段';
     renderList();
     syncExportBtn();
+    scheduleSave();
   }
 
   function hexA(hex, a) {
@@ -1787,29 +2082,43 @@
     if (!state.duration) return Promise.resolve();
     t = clamp(t, 0, Math.max(0, state.duration - 0.001));
     return new Promise((resolve) => {
-      let done = false;
+      let done = false, retries = 0, timer = null;
       const finish = () => {
         if (done) return;
         done = true;
         v.removeEventListener('seeked', onSeeked);
+        if (timer) clearTimeout(timer);
         afterPaint(resolve);
       };
-      const onSeeked = () => finish();
+      const onSeeked = () => {
+        // 有些封装/编码 seek 会落到别处（或根本没换帧），这里校验一次，偏太多就重设一次
+        if (Math.abs(v.currentTime - t) > 0.12 && retries < 2) {
+          retries++;
+          try { v.currentTime = t; } catch (e) { finish(); }
+          return;
+        }
+        finish();
+      };
       if (Math.abs(v.currentTime - t) < 0.0005) { finish(); return; }
       v.addEventListener('seeked', onSeeked);
       try { v.currentTime = t; } catch (err) { finish(); }
-      setTimeout(finish, 2500);
+      timer = setTimeout(finish, 2500);
     });
   }
 
   function afterPaint(cb) {
     const v = els.video;
     let called = false;
-    const once = () => { if (called) return; called = true; cb(); };
+    // 再等两帧渲染，避免 drawImage 拿到 seek 之前的旧画面
+    const once = () => {
+      if (called) return;
+      called = true;
+      requestAnimationFrame(() => requestAnimationFrame(cb));
+    };
     if (typeof v.requestVideoFrameCallback === 'function') {
       try { v.requestVideoFrameCallback(once); } catch (e) {}
     }
-    setTimeout(once, 90);
+    setTimeout(once, 200);
   }
 
   $('btnSetIn').addEventListener('click', () => {
@@ -1849,6 +2158,7 @@
   function hideHoverPrev() {
     hp.pending = null;
     if (els.hoverPrev) els.hoverPrev.classList.remove('on');
+    if (els.hoverVideo) { try { els.hoverVideo.pause(); } catch (e) {} }
   }
 
   function ensureHoverCanvas() {
@@ -1888,6 +2198,39 @@
     });
   }
 
+  // ==== 实时播放模式：浮窗内嵌 video，跟随鼠标位置播放 ====
+  function ensureHoverLive() {
+    const v = els.hoverVideo;
+    if (!v || !v.videoWidth || !v.videoHeight) return false;
+    const cr = cropSourcePx(v.videoWidth, v.videoHeight);
+    const sx = cr ? cr.sx : 0, sy = cr ? cr.sy : 0;
+    const sw = cr ? cr.sw : v.videoWidth, sh = cr ? cr.sh : v.videoHeight;
+    const w = 176;
+    const h = Math.max(2, Math.round((w * sh) / sw));
+    if (els.hpLive) {
+      els.hpLive.style.width = w + 'px';
+      els.hpLive.style.height = h + 'px';
+    }
+    v.style.width = Math.round((w * v.videoWidth) / sw) + 'px';
+    v.style.height = Math.round((h * v.videoHeight) / sh) + 'px';
+    v.style.left = -Math.round((sx * w) / sw) + 'px';
+    v.style.top = -Math.round((sy * h) / sh) + 'px';
+    hp.w = w; hp.h = h;
+    return true;
+  }
+
+  function liveSeekPlay(t) {
+    const v = els.hoverVideo;
+    if (!v) return;
+    const now = performance.now();
+    // 位移太小且已在播放时不打断，避免频繁 seek 造成卡顿
+    if (Math.abs(v.currentTime - t) > 0.06 && (!hp.lastSeekAt || now - hp.lastSeekAt > 70)) {
+      hp.lastSeekAt = now;
+      try { v.currentTime = t; } catch (e) {}
+    }
+    if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+
   async function pumpHover() {
     if (hp.busy) return;
     hp.busy = true;
@@ -1916,10 +2259,13 @@
     }
   }
 
+  function hoverMode() { return state.settings.hoverMode === 'still' ? 'still' : 'live'; }
+
   function onHoverMove(e) {
     if (!state.settings.hover || !state.duration || state.exporting) { hideHoverPrev(); return; }
     if (e.pointerType === 'touch') return;
-    if (!ensureHoverCanvas()) return;
+    const live = hoverMode() === 'live';
+    if (!(live ? ensureHoverLive() : ensureHoverCanvas())) return;
 
     const rect = els.track.getBoundingClientRect();
     const wrapRect = els.trackWrap.getBoundingClientRect();
@@ -1929,8 +2275,15 @@
 
     const x = clamp(e.clientX - rect.left, 0, rect.width);
     const t = clamp(x / pxPerSec(), 0, Math.max(0, state.duration - 0.02));
-    hp.pending = t;
-    pumpHover();
+    els.hoverTime.textContent = fmt(t);
+    els.hoverPrev.classList.toggle('mode-live', live);
+    if (live) {
+      liveSeekPlay(t);
+      els.hoverPrev.classList.add('on');
+    } else {
+      hp.pending = t;
+      pumpHover();
+    }
   }
 
   [els.track, els.ruler].forEach((el) => {
@@ -1939,10 +2292,33 @@
     el.addEventListener('pointercancel', hideHoverPrev);
   });
 
+  function syncHoverUI() {
+    const mode = hoverMode();
+    if (els.hpMode) {
+      els.hpMode.classList.toggle('off', !state.settings.hover);
+      els.hpMode.querySelectorAll('button').forEach((b) => {
+        b.classList.toggle('on', b.dataset.mode === mode);
+      });
+    }
+    if (els.hoverPrev) els.hoverPrev.classList.toggle('mode-live', mode === 'live');
+  }
+
+  if (els.hpMode) {
+    els.hpMode.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-mode]');
+      if (!b) return;
+      state.settings.hoverMode = b.dataset.mode === 'still' ? 'still' : 'live';
+      saveSettings();
+      hideHoverPrev();
+      syncHoverUI();
+    });
+  }
+
   els.btnHover.addEventListener('click', () => {
     state.settings.hover = !state.settings.hover;
     els.btnHover.classList.toggle('on', state.settings.hover);
     saveSettings();
+    syncHoverUI();
     if (!state.settings.hover) hideHoverPrev();
   });
 
@@ -1998,7 +2374,9 @@
     $('swOpt').classList.toggle('on', state.settings.optimize);
     $('swLoop').classList.toggle('on', state.settings.loop);
     if (state.settings.hover === undefined) state.settings.hover = true;
+    if (state.settings.hoverMode !== 'still' && state.settings.hoverMode !== 'live') state.settings.hoverMode = 'live';
     els.btnHover.classList.toggle('on', state.settings.hover);
+    syncHoverUI();
     syncSettingLabels();
     applyFormatUI();
   }
@@ -2009,6 +2387,8 @@
     $('lblFps').textContent = state.settings.fps;
     $('lblWidth').textContent = state.settings.width === 0 ? '原始' : state.settings.width + 'px';
     $('lblColors').textContent = state.settings.colors;
+    syncOutHint();
+    syncActionMeta();
   }
   $('selFps').addEventListener('change', (e) => { state.settings.fps = +e.target.value; syncSettingLabels(); saveSettings(); });
   $('selWidth').addEventListener('change', (e) => { state.settings.width = +e.target.value; syncSettingLabels(); saveSettings(); });
@@ -2036,14 +2416,13 @@
     const f = state.settings.format || 'gif';
     const sel = $('selFormat');
     if (sel) sel.value = f;
-    const lbl = $('lblFormat');
-    if (lbl) lbl.textContent = FORMAT_LABEL[f] || f;
     document.querySelectorAll('.for-gif').forEach((el) => { el.style.display = f === 'gif' ? '' : 'none'; });
     document.querySelectorAll('.for-anim').forEach((el) => {
       el.style.display = (f === 'gif' || f === 'webp' || f === 'apng') ? '' : 'none';
     });
     const hint = $('formatHint');
     if (hint) hint.textContent = FORMAT_HINT[f] || '';
+    syncActionMeta();
     syncExportBtn();
   }
 
@@ -2239,16 +2618,17 @@
     const startUs = seg.start * 1e6;
     const endUs = seg.end * 1e6;
 
+    // 按文件内偏移排序 = 解码顺序（B 帧的存在使 pts 顺序 ≠ 解码顺序，按 pts 喂包会解出重复画面）
+    const order = samples.slice().sort((a, b) => a.offset - b.offset);
     let from = 0;
-    for (let i = 0; i < samples.length; i++) {
-      if (samples[i].key && samples[i].pts <= startUs) from = i;
-      if (samples[i].pts > endUs) break;
+    for (let i = 0; i < order.length; i++) {
+      if (order[i].key && order[i].pts <= startUs) from = i;
     }
     let to = from;
-    for (let i = from; i < samples.length; i++) {
-      if (samples[i].pts > endUs + 50000) break;
-      to = i;
+    for (let i = from; i < order.length; i++) {
+      if (order[i].pts <= endUs + 50000) to = i;
     }
+    to = Math.min(order.length - 1, to + 3);
     if (to < from) return false;
 
     const targets = [];
@@ -2270,7 +2650,7 @@
     const buf = index.buffer;
     const feed = (async () => {
       for (let i = from; i <= to; i++) {
-        const s = samples[i];
+        const s = order[i];
         if (decError) break;
         try {
           decoder.decode(new EncodedVideoChunk({
@@ -2295,6 +2675,22 @@
       return queue.shift();
     };
 
+    // 解码帧指纹：若解出的画面全都一样，多半是喂包顺序/封装异常，交给逐帧 seek 兜底
+    const scratch = document.createElement('canvas');
+    scratch.width = 32; scratch.height = 18;
+    const sctx = scratch.getContext('2d', { willReadFrequently: true });
+    const frameHash = (src) => {
+      try {
+        sctx.clearRect(0, 0, 32, 18);
+        sctx.drawImage(src, 0, 0, 32, 18);
+        const d = sctx.getImageData(0, 0, 32, 18).data;
+        let h = 2166136261;
+        for (let i = 0; i < d.length; i += 4) h = ((h ^ d[i]) * 16777619) >>> 0;
+        return h;
+      } catch (e) { return -1; }
+    };
+    let firstHash = null, sameCount = 0, hashCount = 0;
+
     let cur = await nextFrame();
     let ahead = cur ? await nextFrame() : null;
     try {
@@ -2306,7 +2702,15 @@
           ahead = await nextFrame();
         }
         const fr = cur || ahead;
-        if (fr) drawCaptured(cap, fr);
+        if (fr) {
+          drawCaptured(cap, fr);
+          const h = frameHash(fr);
+          if (h >= 0) {
+            hashCount++;
+            if (firstHash === null) firstHash = h;
+            else if (h === firstHash) sameCount++;
+          }
+        }
         await onFrame(i, targets[i]);
         if (onProgress) onProgress(i + 1, targets.length);
       }
@@ -2318,6 +2722,8 @@
       feed.catch(() => {});
     }
     if (decError) throw new Error('快速解码失败：' + (decError.message || decError));
+    if (hashCount > 2 && sameCount === hashCount - 1) throw new Error('快速解码解出的画面全部相同，改用逐帧 seek');
+    markCapture(cap, 'fast', hashCount, sameCount);
     return true;
   }
 
@@ -2352,8 +2758,46 @@
     await runFrames(seg, cap, onFrame, onProgress);
   }
   /* ================= 编码导出 ================= */
+  const FMT_BADGE = { gif: 'GIF', webp: 'WebP', apng: 'APNG', mp4: 'MP4', live: 'LIVE' };
+  const EXT_BADGE = { gif: 'GIF', webp: 'WebP', apng: 'APNG', mp4: 'MP4', jpg: 'JPG', mov: 'MOV' };
+  function extBadge(ext) { const k = String(ext || '').toLowerCase(); return EXT_BADGE[k] || k.toUpperCase(); }
+  function fmtBadgeOf(f) { return FMT_BADGE[f] || String(f || 'gif').toUpperCase(); }
+  function settingsSummary() {
+    const s = state.settings;
+    const parts = [`${s.fps || 12}fps`, s.width ? `${s.width}px` : 'AUTO'];
+    const c = s.crop || {};
+    if (c.on && c.ratio && c.ratio !== 'free') parts.push(c.ratio);
+    return parts.join(' · ');
+  }
+  function syncActionMeta() {
+    const b = $('eaBadge'); if (b) b.textContent = fmtBadgeOf(state.settings.format);
+    const s = $('eaSum'); if (s) s.textContent = settingsSummary();
+  }
+
+  /* ---------- 处理中：跟随鼠标的说明提示 ---------- */
+  const busyHint = document.createElement('div');
+  busyHint.className = 'busy-hint';
+  busyHint.innerHTML = '<i></i><span>正在处理，完成前不可操作</span>';
+  document.body.appendChild(busyHint);
+  const timelineEl = document.querySelector('.timeline');
+  function busyNow() { return !!(state.exporting || state.zipping); }
+  function hideBusyHint() { busyHint.classList.remove('on'); }
+  document.addEventListener('pointermove', (e) => {
+    if (!busyNow()) { hideBusyHint(); return; }
+    const t = e.target;
+    const inTimeline = !!(t && t.closest && t.closest('.timeline'));
+    if (!inTimeline) { hideBusyHint(); return; }
+    const x = Math.min(e.clientX + 16, window.innerWidth - busyHint.offsetWidth - 10);
+    const y = Math.min(e.clientY + 18, window.innerHeight - busyHint.offsetHeight - 10);
+    busyHint.style.left = Math.max(8, x) + 'px';
+    busyHint.style.top = Math.max(8, y) + 'px';
+    busyHint.classList.add('on');
+  }, true);
+
   function syncExportBtn() {
-    const busy = !!state.exporting;
+    const busy = !!state.exporting || !!state.zipping;
+    document.body.classList.toggle('is-busy', busy);
+    if (!busy) hideBusyHint();
     els.btnExportAll.disabled = busy || !state.segments.length;
     els.btnExportAll.classList.toggle('busy', busy);
     els.btnExportAll.setAttribute('aria-busy', busy ? 'true' : 'false');
@@ -2361,7 +2805,7 @@
       paintProgressBtn(els.btnExportAll, 0, null);
       setBtnLabel(els.btnExportAll, '导出全部');
     }
-    syncZipBtn();
+    syncZipBtns();
   }
 
   /* ---------- 主按钮内进度（导出 / 打包） ---------- */
@@ -2386,19 +2830,40 @@
       delete el.dataset.pct;
     }
   }
-  function syncZipBtn() {
-    if (!els.btnZip) return;
+
+  function batchGroups() {
+    const out = [];
+    state.results.forEach((r) => {
+      let g = out[out.length - 1];
+      if (!g || g.id !== r.batchId) {
+        const meta = state.batches.find(b => b.id === r.batchId) || {};
+        g = { id: r.batchId, meta, items: [] };
+        out.push(g);
+      }
+      g.items.push(r);
+    });
+    return out;
+  }
+
+  function syncZipBtns() {
     const busy = !!state.exporting || !!state.zipping;
-    const has = state.results.length > 0;
-    if (els.zipWrap) {
-      els.zipWrap.style.display = (busy || has || state.segments.length) ? 'block' : 'none';
-    }
-    els.btnZip.disabled = busy || !has;
-    els.btnZip.classList.toggle('busy', busy);
-    els.btnZip.setAttribute('aria-busy', busy ? 'true' : 'false');
-    if (!busy) {
-      paintProgressBtn(els.btnZip, 0, null);
-      setBtnLabel(els.btnZip, '打包下载全部 ZIP');
+    const groups = batchGroups();
+    if (els.zipWrap) els.zipWrap.style.display = groups.length >= 2 ? 'block' : 'none';
+    els.results.querySelectorAll('[data-zip]').forEach((b) => {
+      b.disabled = busy;
+      b.style.opacity = busy ? '.45' : '';
+      b.style.cursor = busy ? 'not-allowed' : '';
+      if (!busy && b.dataset.pct) { delete b.dataset.pct; b.textContent = b.dataset.label || '打包下载'; }
+    });
+    if (els.btnZip) {
+      const has = state.results.length > 0;
+      els.btnZip.disabled = busy || !has;
+      els.btnZip.classList.toggle('busy', busy);
+      els.btnZip.setAttribute('aria-busy', busy ? 'true' : 'false');
+      if (!busy) {
+        paintProgressBtn(els.btnZip, 0, null);
+        setBtnLabel(els.btnZip, '打包下载全部 ZIP');
+      }
     }
   }
 
@@ -2408,10 +2873,7 @@
     els.progressInner.style.width = pct.toFixed(1) + '%';
     els.progressText.classList.add('on');
     els.progressText.textContent = label || `片段 ${segIdx + 1}/${totalSeg} · 帧 ${frame}/${totalFrame}`;
-    if (state.exporting) {
-      paintProgressBtn(els.btnExportAll, pct, '正在导出');
-      paintProgressBtn(els.btnZip, pct, '正在导出');
-    }
+    if (state.exporting) paintProgressBtn(els.btnExportAll, pct, '正在导出');
   }
   function hideProgress() {
     els.progress.classList.remove('on');
@@ -2452,6 +2914,7 @@
     const pw = Math.round(c.box.w * v.videoWidth);
     const ph = Math.round(c.box.h * v.videoHeight);
     els.cropSize.textContent = `裁切 ${pw}×${ph}`;
+    syncOutHint();
   }
 
   function syncCropButtons() {
@@ -2506,6 +2969,34 @@
     sw = clamp(sw, 4, srcW - sx);
     sh = clamp(sh, 4, srcH - sy);
     return { sx, sy, sw, sh };
+  }
+
+  // 导出尺寸：原始尺寸 = 裁切区域真实像素（不再压缩到 800），仅保留安全上限
+  const OUT_MAX_SIDE = 1920, OUT_MAX_PIX = 2211840;
+  function outSize(srcW, srcH) {
+    const s = state.settings;
+    const crop = cropSourcePx(srcW, srcH);
+    const baseW = crop ? crop.sw : srcW;
+    const baseH = crop ? crop.sh : srcH;
+    let w = s.width === 0 ? baseW : Math.min(s.width, baseW);
+    let h = (w * baseH) / baseW;
+    const k = Math.min(1, OUT_MAX_SIDE / Math.max(w, h), Math.sqrt(OUT_MAX_PIX / (w * h)));
+    w = Math.max(2, Math.round((w * k) / 2) * 2);
+    h = Math.max(2, Math.round((h * k) / 2) * 2);
+    return { outW: w, outH: h, baseW, baseH, clamped: k < 0.999 };
+  }
+
+  function syncOutHint() {
+    const el = $('lblOut');
+    if (!el) return;
+    const v = els.video;
+    if (!v.videoWidth) { el.textContent = ''; return; }
+    const r = outSize(v.videoWidth, v.videoHeight);
+    let t = `实际 ${r.outW}×${r.outH}`;
+    if (r.clamped) t += '（超上限已缩放）';
+    if (state.settings.format === 'gif' && r.outW * r.outH > 600000) t += ' · GIF 会很大';
+    el.textContent = t;
+    el.classList.toggle('warn', r.clamped);
   }
 
   (function initCrop() {
@@ -2713,12 +3204,8 @@
     const s = state.settings;
     const srcW = v.videoWidth, srcH = v.videoHeight;
     const crop = cropSourcePx(srcW, srcH);
-    const baseW = crop ? crop.sw : srcW;
-    const baseH = crop ? crop.sh : srcH;
-    let outW = s.width === 0 ? Math.min(baseW, 800) : Math.min(s.width, baseW);
-    outW = Math.max(2, Math.round(outW / 2) * 2);
-    let outH = Math.max(2, Math.round((outW * baseH) / baseW / 2) * 2);
-    if (outH > 1000) { outH = 1000; outW = Math.max(2, Math.round((outH * baseW) / baseH / 2) * 2); }
+    const r = outSize(srcW, srcH);
+    const outW = r.outW, outH = r.outH;
 
     const canvas = document.createElement('canvas');
     canvas.width = outW; canvas.height = outH;
@@ -2745,18 +3232,50 @@
     return Math.min(seg.start + i / cap.fps, Math.max(0, state.duration - 0.002));
   }
 
+  // 帧指纹：用于检测「取到的每帧画面都一样」这种异常
+  function makeHasher() {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 18;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    return (src) => {
+      try {
+        x.clearRect(0, 0, 32, 18);
+        x.drawImage(src, 0, 0, 32, 18);
+        const d = x.getImageData(0, 0, 32, 18).data;
+        let h = 2166136261;
+        for (let i = 0; i < d.length; i += 4) h = ((h ^ d[i]) * 16777619) >>> 0;
+        return h;
+      } catch (e) { return -1; }
+    };
+  }
+
+  let lastCap = null;
+  function markCapture(cap, mode, cnt, same) {
+    lastCap = cap;
+    cap.mode = mode;
+    cap.hashCount = cnt;
+    cap.sameCount = same;
+    cap.suspect = cnt > 3 && same === cnt - 1;
+    return cap;
+  }
+
   async function runFrames(seg, cap, onFrame, onProgress) {
     let pending = seekTo(frameTime(seg, cap, 0));
+    const hash = makeHasher();
+    let fh = null, same = 0, cnt = 0;
     for (let i = 0; i < cap.total; i++) {
       const t = frameTime(seg, cap, i);
       await pending;
       drawCaptured(cap, els.video);
+      const h = hash(cap.canvas);
+      if (h >= 0) { cnt++; if (fh === null) fh = h; else if (h === fh) same++; }
       // 先把下一帧的 seek 发出去，再编码当前帧 —— 让解码与编码并行
       pending = i + 1 < cap.total ? seekTo(frameTime(seg, cap, i + 1)) : null;
       await onFrame(i, t);
       if (onProgress && (i % 2 === 0 || i + 1 === cap.total)) onProgress(i + 1, cap.total);
       await new Promise(r => setTimeout(r, 0));
     }
+    markCapture(cap, 'seek', cnt, same);
   }
 
   /* ---------- GIF ---------- */
@@ -3052,7 +3571,7 @@
     const cands = width >= 1280
       ? ['avc1.640028', 'avc1.4d0028', 'avc1.42E028']
       : ['avc1.42E01F', 'avc1.42001F', 'avc1.4d001F', 'avc1.64001F'];
-    const bitrate = Math.max(400000, Math.min(8000000, Math.round(width * height * fps * 0.12)));
+    const bitrate = Math.max(800000, Math.min(20000000, Math.round(width * height * fps * 0.2)));
     for (const codec of cands) {
       try {
         const r = await VideoEncoder.isConfigSupported({ codec, width, height, bitrate, framerate: fps });
@@ -3220,10 +3739,16 @@
     state.exporting = true;
     hideHoverPrev();
     syncExportBtn();
+    syncActionMeta();
     const prevTime = els.video.currentTime;
     els.video.pause();
-    clearResults();
-    activateTab('segs');
+
+    const fmt = state.settings.format || 'gif';
+    const batch = {
+      id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      fmt, badge: fmtBadgeOf(fmt), sum: settingsSummary(), at: Date.now(), count: 0
+    };
+    state.batches.push(batch);
 
     try {
       for (let i = 0; i < list.length; i++) {
@@ -3233,20 +3758,39 @@
           setProgress(i, list.length, f, total, `片段 ${i + 1}/${list.length} · 帧 ${f}/${total}`);
         });
         const base = `${state.fileName}_clip${String(i + 1).padStart(2, '0')}`;
+        const durSel = Math.max(0, seg.end - seg.start);
+        const capInfo = lastCap || {};
+        let warn = '';
+        if (capInfo.suspect) {
+          warn = `取帧异常：${capInfo.hashCount} 帧画面完全相同，解码可能失败，建议把源视频转成 H.264 MP4 后重试`;
+        } else if (durSel > 0.4 && res.frames <= 2) {
+          warn = `选段 ${durSel.toFixed(2)}s 只取到 ${res.frames} 帧，请检查选段时长与帧率设置`;
+        }
         for (const f of res.files) {
           state.results.push({
-            name: `${base}${f.suffix || ''}.${f.ext}`,
+            name: uniqFileName(`${base}${f.suffix || ''}.${f.ext}`),
             blob: f.blob, kind: f.kind || 'image',
-            width: res.width, height: res.height, frames: res.frames
+            width: res.width, height: res.height, frames: res.frames,
+            batchId: batch.id, fmt, ext: f.ext,
+            mode: capInfo.mode || '', warn
           });
+          batch.count++;
         }
+        if (warn) toast(warn);
         renderResults();
       }
-      toast(`已生成 ${state.results.length} 个文件`);
-      if (state.results.length) activateTab('res');
+      if (batch.count) {
+        toast(`已生成 ${batch.count} 个文件`);
+        activateTab('res');
+        scheduleSave();
+      } else {
+        state.batches = state.batches.filter(b => b.id !== batch.id);
+      }
     } catch (err) {
       console.error(err);
+      if (!batch.count) state.batches = state.batches.filter(b => b.id !== batch.id);
       toast('导出出错了：' + (err && err.message ? err.message : '未知错误'));
+      renderResults();
     } finally {
       state.exporting = false;
       hideProgress();
@@ -3255,56 +3799,211 @@
     }
   }
 
+  function uniqFileName(name) {
+    const used = new Set(state.results.map(r => r.name));
+    if (!used.has(name)) return name;
+    const dot = name.lastIndexOf('.');
+    const base = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : '';
+    let n = 2;
+    while (used.has(`${base}_${n}${ext}`)) n++;
+    return `${base}_${n}${ext}`;
+  }
+
   function clearResults() {
     state.results.forEach(r => { if (r.url) URL.revokeObjectURL(r.url); });
     state.results = [];
+    state.batches = [];
     renderResults();
+    syncExportBtn();
+    scheduleSave();
+  }
+
+  function deleteBatch(id) {
+    const drop = state.results.filter(r => r.batchId === id);
+    drop.forEach(r => { if (r.url) URL.revokeObjectURL(r.url); });
+    state.results = state.results.filter(r => r.batchId !== id);
+    state.batches = state.batches.filter(b => b.id !== id);
+    renderResults();
+    syncExportBtn();
+    scheduleSave();
+  }
+
+  const EMPTY_RESULTS = '<div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>';
+
+  /* ---------- 结果大图预览 ---------- */
+  const lbMask = $('lbMask'), lbStage = $('lbStage'), lbName = $('lbName'), lbMeta = $('lbMeta'), lbDl = $('lbDl');
+  let lbNode = null;
+  function openLightbox(r) {
+    if (!r || !r.blob) return;
+    if (!r.url) r.url = URL.createObjectURL(r.blob);
+    lbStage.replaceChildren();
+    const el = document.createElement(r.kind === 'video' ? 'video' : 'img');
+    el.src = r.url;
+    if (r.kind === 'video') {
+      el.controls = true; el.autoplay = true; el.loop = true; el.muted = true; el.playsInline = true;
+    }
+    lbStage.appendChild(el);
+    lbNode = el;
+    lbName.textContent = r.name;
+    const parts = [];
+    if (r.width) parts.push(`${r.width}×${r.height}`);
+    if (r.frames) parts.push(`${r.frames} 帧`);
+    parts.push(bytes(r.blob.size));
+    lbMeta.textContent = parts.join(' · ');
+    lbDl.href = r.url;
+    lbDl.download = r.name;
+    lbMask.classList.add('on');
+    lbMask.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lbMask.classList.remove('on');
+    lbMask.setAttribute('aria-hidden', 'true');
+    lbStage.replaceChildren();
+    lbNode = null;
+    document.body.style.overflow = '';
+  }
+  if (lbMask) {
+    lbMask.addEventListener('click', (e) => {
+      if (e.target === lbMask || e.target === lbStage || e.target === lbNode) closeLightbox();
+    });
+    $('lbClose').addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lbMask.classList.contains('on')) closeLightbox();
+    });
   }
 
   function renderResults() {
-    els.resCount.textContent = state.results.length;
+    els.resCount.textContent = String(state.results.length);
+    if (els.btnClearResults) els.btnClearResults.style.display = state.results.length ? '' : 'none';
     if (!state.results.length) {
-      els.results.innerHTML = '<div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>';
-      syncZipBtn();
+      els.results.innerHTML = EMPTY_RESULTS;
+      syncZipBtns();
       return;
     }
+
     const frag = document.createDocumentFragment();
-    state.results.forEach((r) => {
-      if (!r.url) r.url = URL.createObjectURL(r.blob);
-      const item = document.createElement('div');
-      item.className = 'res-item';
+    const groups = batchGroups();
 
-      const img = document.createElement(r.kind === 'video' ? 'video' : 'img');
-      img.src = r.url;
-      if (r.kind === 'video') {
-        img.muted = true; img.loop = true; img.playsInline = true;
-        img.preload = 'metadata';
-        img.addEventListener('mouseenter', () => { img.play().catch(() => {}); });
-        img.addEventListener('mouseleave', () => { img.pause(); });
-      } else {
-        img.alt = r.name;
-      }
+    groups.forEach((g, gi) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'batch';
 
-      const meta = document.createElement('div');
-      meta.className = 'res-meta';
-      const nm = document.createElement('div');
-      nm.className = 'res-name'; nm.textContent = r.name;
-      const sub = document.createElement('div');
-      sub.className = 'res-sub';
-      const dim = r.width ? `${r.width}×${r.height} · ` : '';
-      sub.textContent = `${dim}${r.frames ? r.frames + ' 帧 · ' : ''}${bytes(r.blob.size)}`;
-      const acts = document.createElement('div');
-      acts.className = 'res-actions';
-      const a = document.createElement('a');
-      a.href = r.url; a.download = r.name; a.textContent = '下载 GIF';
-      acts.appendChild(a);
+      const head = document.createElement('div');
+      head.className = 'bat-head';
+      const badge = document.createElement('span');
+      badge.className = 'fmt-badge';
+      badge.textContent = g.meta.badge || fmtBadgeOf((g.items[0] || {}).fmt);
+      const sum = document.createElement('span');
+      sum.className = 'bat-sum';
+      sum.textContent = `${g.meta.sum ? g.meta.sum + ' · ' : ''}${g.items.length} 个文件`;
+      const time = document.createElement('span');
+      time.className = 'bat-time';
+      const d = new Date(g.meta.at || Date.now());
+      time.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-      meta.append(nm, sub, acts);
-      item.append(img, meta);
-      frag.appendChild(item);
+      const act = document.createElement('div');
+      act.className = 'bat-act';
+      const zb = document.createElement('button');
+      zb.type = 'button';
+      zb.className = 'mini';
+      zb.dataset.zip = g.id;
+      zb.dataset.label = '打包下载';
+      zb.textContent = '打包下载';
+      const db = document.createElement('button');
+      db.type = 'button';
+      db.className = 'mini del';
+      db.dataset.delbatch = g.id;
+      db.textContent = '删除';
+      act.append(zb, db);
+
+      head.append(badge, sum, time, act);
+      wrap.appendChild(head);
+
+      g.items.forEach((r) => {
+        if (!r.url) r.url = URL.createObjectURL(r.blob);
+        const item = document.createElement('div');
+        item.className = 'res-item';
+
+        const media = document.createElement(r.kind === 'video' ? 'video' : 'img');
+        media.src = r.url;
+        if (r.kind === 'video') {
+          media.muted = true; media.loop = true; media.playsInline = true;
+          media.preload = 'metadata';
+          media.addEventListener('mouseenter', () => { media.play().catch(() => {}); });
+          media.addEventListener('mouseleave', () => { media.pause(); });
+        } else {
+          media.alt = r.name;
+        }
+        media.title = '查看大图';
+        media.addEventListener('click', () => openLightbox(r));
+
+        const meta = document.createElement('div');
+        meta.className = 'res-meta';
+        const line = document.createElement('div');
+        line.className = 'res-badge-line';
+        const ib = document.createElement('span');
+        ib.className = 'fmt-badge sm';
+        ib.textContent = fmtBadgeOf(r.fmt || (g.items[0] || {}).fmt);
+        const nm = document.createElement('div');
+        nm.className = 'res-name'; nm.textContent = r.name;
+        line.append(ib, nm);
+
+        const sub = document.createElement('div');
+        sub.className = 'res-sub';
+        const dim = r.width ? `${r.width}×${r.height} · ` : '';
+        const md = r.mode === 'fast' ? ' · 快速解码' : (r.mode === 'seek' ? ' · 逐帧解码' : '');
+        sub.textContent = `${dim}${r.frames ? r.frames + ' 帧 · ' : ''}${bytes(r.blob.size)}${md}`;
+
+        const acts = document.createElement('div');
+        acts.className = 'res-actions';
+        const vb = document.createElement('button');
+        vb.type = 'button';
+        vb.className = 'mini';
+        vb.textContent = '查看';
+        vb.addEventListener('click', () => openLightbox(r));
+        const a = document.createElement('a');
+        a.href = r.url; a.download = r.name;
+        a.textContent = `下载 ${extBadge(r.ext || r.name.split('.').pop())}`;
+        acts.append(vb, a);
+
+        meta.append(line, sub, acts);
+        if (r.warn) {
+          const w = document.createElement('div');
+          w.className = 'res-warn';
+          w.textContent = '⚠ ' + r.warn;
+          meta.appendChild(w);
+        }
+        item.append(media, meta);
+        wrap.appendChild(item);
+      });
+
+      frag.appendChild(wrap);
     });
+
     els.results.replaceChildren(frag);
-    syncZipBtn();
+    syncZipBtns();
+  }
+
+  els.results.addEventListener('click', (e) => {
+    const zb = e.target.closest('[data-zip]');
+    if (zb) {
+      const id = zb.dataset.zip;
+      const items = state.results.filter(r => r.batchId === id);
+      const fmtTag = fmtBadgeOf((items[0] || {}).fmt).toUpperCase();
+      runZip(items, `${fmtTag}_${state.fileName}_clips_${batchGroups().findIndex(g => g.id === id) + 1}.zip`, zb);
+      return;
+    }
+    const db = e.target.closest('[data-delbatch]');
+    if (db) deleteBatch(db.dataset.delbatch);
+  });
+
+  if (els.btnClearResults) {
+    els.btnClearResults.addEventListener('click', () => {
+      if (!state.results.length || state.exporting || state.zipping) return;
+      clearResults();
+    });
   }
 
   /* ---- ZIP（store 模式，不压缩，GIF 本身已压缩） ---- */
@@ -3396,30 +4095,36 @@
     return new Blob([out], { type: 'application/zip' });
   }
 
-  els.btnZip.addEventListener('click', async () => {
-    if (!state.results.length || state.exporting || state.zipping) return;
+  async function runZip(items, zipName, btn) {
+    if (!items.length || state.exporting || state.zipping) return;
     state.zipping = true;
-    syncZipBtn();
-    paintProgressBtn(els.btnZip, 0, '正在打包');
+    syncExportBtn();
+    paintProgressBtn(btn, 0, '正在打包');
     try {
       const files = [];
-      for (let i = 0; i < state.results.length; i++) {
-        const r = state.results[i];
-        paintProgressBtn(els.btnZip, (i / state.results.length) * 92, '正在打包');
-        const buf = new Uint8Array(await r.blob.arrayBuffer());
-        files.push({ name: r.name, data: buf });
+      for (let i = 0; i < items.length; i++) {
+        paintProgressBtn(btn, (i / items.length) * 92, '正在打包');
+        const buf = new Uint8Array(await items[i].blob.arrayBuffer());
+        files.push({ name: items[i].name, data: buf });
       }
-      paintProgressBtn(els.btnZip, 96, '正在打包');
+      paintProgressBtn(btn, 96, '正在打包');
       await new Promise((r) => requestAnimationFrame(() => r()));
       const zip = makeZip(files);
-      downloadBlob(zip, `${state.fileName}_clips.zip`);
+      downloadBlob(zip, zipName);
     } catch (err) {
       console.error(err);
       toast('打包出错了：' + (err && err.message ? err.message : '未知错误'));
     } finally {
       state.zipping = false;
-      syncZipBtn();
+      syncExportBtn();
     }
+  }
+
+  els.btnZip.addEventListener('click', () => {
+    const all = state.results.slice();
+    const fmts = [...new Set(all.map(r => fmtBadgeOf(r.fmt).toUpperCase()))];
+    const tag = fmts.length === 1 ? fmts[0] : 'MIX';
+    runZip(all, `${tag}_${state.fileName}_clips.zip`, els.btnZip);
   });
 
   function downloadBlob(blob, name) {
@@ -3533,7 +4238,9 @@
       '128 色':'128 colors','256 色':'256 colors','抖动':'Dither','变化区域':'Changed area',
       '无限循环':'Loop forever','导出结果':'Results',
       '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'Each clip becomes one file — download individually or grab them all as a ZIP.',
-      '打包下载全部 ZIP':'Download all as ZIP',
+      '打包下载全部 ZIP':'Download all as ZIP','打包下载':'Download ZIP',
+      '正在打包':'Packing',
+      '导出在这里完成，结果就在下面这一栏。':'Export here — the results appear right below.',
       '播放 / 暂停 (空格)':'Play / pause (Space)','后退一帧 (←)':'Previous frame (←)','前进一帧 (→)':'Next frame (→)',
       '把选中片段的起点设为当前时间 (I)':'Set clip start to current time (I)',
       '把选中片段的终点设为当前时间 (O)':'Set clip end to current time (O)',
@@ -3551,7 +4258,8 @@
       '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍':'⚠ Per-frame seek decoding (slower). Convert to MP4 for 5–10× speed-up',
       '⚠ 该编码不支持直读，将回退逐帧 seek 解码':'⚠ Codec not directly readable, falling back to per-frame seek',
       '正在检测解码方式…':'Detecting decode path…','正在导出…':'Exporting…',
-      '不导出':'Skip'
+      '不导出':'Skip','查看':'View','查看大图':'View full size','关闭':'Close','静态帧':'Still frame','实时播放':'Live playback',
+      '正在处理，完成前不可操作':'Processing — please wait until it finishes'
     },
     'ja': {
       '介绍':'紹介','导入视频':'動画を読み込む','导出全部':'すべて書き出す','裁切':'トリミング','自由':'自由',
@@ -3570,7 +4278,9 @@
       '128 色':'128 色','256 色':'256 色','抖动':'ディザリング','变化区域':'変化領域',
       '无限循环':'無限ループ','导出结果':'書き出し結果',
       '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'クリップごとに 1 ファイル生成されます。個別ダウンロードも ZIP まとめも可能です。',
-      '打包下载全部 ZIP':'すべて ZIP でダウンロード',
+      '打包下载全部 ZIP':'すべて ZIP でダウンロード','打包下载':'ZIP でダウンロード',
+      '正在打包':'パッケージ中',
+      '导出在这里完成，结果就在下面这一栏。':'ここで書き出します。結果はすぐ下に表示されます。',
       '播放 / 暂停 (空格)':'再生 / 一時停止 (Space)','后退一帧 (←)':'1 フレーム戻る (←)','前进一帧 (→)':'1 フレーム進む (→)',
       '把选中片段的起点设为当前时间 (I)':'選択クリップの開始を現在位置に (I)',
       '把选中片段的终点设为当前时间 (O)':'選択クリップの終了を現在位置に (O)',
@@ -3586,7 +4296,9 @@
       '快速解码已启用':'高速デコード有効','（比逐帧 seek 快 5–10 倍）':'（フレーム単位シークより 5–10 倍高速）',
       '⚠ 逐帧 seek 解码（较慢），转成 MP4 可提速 5–10 倍':'⚠ フレーム単位シーク（低速）。MP4 に変換すると 5–10 倍速くなります',
       '⚠ 该编码不支持直读，将回退逐帧 seek 解码':'⚠ このコーデックは直接読み取れないため、シーク方式に切り替えます',
-      '正在检测解码方式…':'デコード方式を判定中…','正在导出…':'書き出し中…'
+      '正在检测解码方式…':'デコード方式を判定中…','正在导出…':'書き出し中…',
+      '查看':'表示','查看大图':'拡大表示','关闭':'閉じる','静态帧':'静止フレーム','实时播放':'リアルタイム再生',
+      '正在处理，完成前不可操作':'処理中です。終わるまで操作できません'
     },
     'zh-TW': {
       '介绍':'介紹','导入视频':'匯入影片','导出全部':'匯出全部','裁切':'裁切','自由':'自由',
@@ -3605,7 +4317,9 @@
       '128 色':'128 色','256 色':'256 色','抖动':'抖動','变化区域':'變化區域',
       '无限循环':'無限循環','导出结果':'匯出結果',
       '导出后每段各生成一个文件，可单独下载或打包 ZIP。':'匯出後每段各產生一個檔案，可單獨下載或打包 ZIP。',
-      '打包下载全部 ZIP':'打包下載全部 ZIP',
+      '打包下载全部 ZIP':'打包下載全部 ZIP','打包下载':'打包下載',
+      '正在打包':'打包中',
+      '导出在这里完成，结果就在下面这一栏。':'在這裡匯出，結果就在下面這一欄。',
       '播放 / 暂停 (空格)':'播放 / 暫停 (空格)','后退一帧 (←)':'後退一幀 (←)','前进一帧 (→)':'前進一幀 (→)',
       '把选中片段的起点设为当前时间 (I)':'把選中片段的起點設為目前時間 (I)',
       '把选中片段的终点设为当前时间 (O)':'把選中片段的終點設為目前時間 (O)',
@@ -3638,7 +4352,9 @@
       '删除后不可恢复。':'This cannot be undone.',
       '取消':'Cancel',
       '长按片段可删除':'long-press a clip to delete',
-      '打开后可拖动裁切框；手机 / iPad 上双指捏合缩放、单指拖动移位，开启比例时缩放保持该比例。也可直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。':'Turn on to drag the crop box; on a phone or iPad pinch with two fingers to zoom and drag with one finger to move, and a locked ratio is kept while zooming. You can also pick 1:1, 16:9, 9:16 and so on. Exports use exactly the cropped pixel size, with no stretching.'
+      '打开后可拖动裁切框；手机 / iPad 上双指捏合缩放、单指拖动移位，开启比例时缩放保持该比例。也可直接点 1:1、16:9、9:16 等比例。导出文件会严格按框内的像素尺寸生成，不会拉伸变形。':'Turn on to drag the crop box; on a phone or iPad pinch with two fingers to zoom and drag with one finger to move, and a locked ratio is kept while zooming. You can also pick 1:1, 16:9, 9:16 and so on. Exports use exactly the cropped pixel size, with no stretching.',
+      '查看':'檢視','查看大图':'檢視大圖','关闭':'關閉','静态帧':'靜態影格','实时播放':'即時播放',
+      '正在处理，完成前不可操作':'正在處理，完成前無法操作'
     },
     'ja': {
       '每秒取多少帧。10–12fps 足够表达大多数动作；快速运动用 15–20fps 更顺滑，但体积会线性增加；24fps 基本等于原片流畅度。':'1 秒あたり何コマ取り込むか。10–12fps でほとんどの動きは表現できます。速い動きは 15–20fps が滑らかですが容量は増えます。24fps はほぼ元動画と同じ滑らかさです。',
@@ -3679,7 +4395,12 @@
       [/^片段 (\d+)\/(\d+) · 帧 (\d+)\/(\d+)$/, 'Clip $1/$2 · frame $3/$4'],
       [/^正在编码片段 (\d+)\/(\d+)…$/, 'Encoding clip $1/$2…'],
       [/^已均分为 (\d+) 段$/, 'Split into $1 clips'],
+      [/^已生成 1 个文件$/, 'Generated 1 file'],
       [/^已生成 (\d+) 个文件$/, 'Generated $1 files'],
+      [/^(.*) · 1 个文件$/, '$1 · 1 file'],
+      [/^(.*) · (\d+) 个文件$/, '$1 · $2 files'],
+      [/^1 个文件$/, '1 file'],
+      [/^(\d+) 个文件$/, '$1 files'],
       [/^裁切 (\d+)×(\d+)$/, 'Crop $1×$2'],
       [/(\d+) 帧 · /, '$1 frames · '],
       [/^下载 (.+)$/, 'Download $1'],
@@ -3695,6 +4416,8 @@
       [/^正在编码片段 (\d+)\/(\d+)…$/, 'クリップ $1/$2 をエンコード中…'],
       [/^已均分为 (\d+) 段$/, '$1 個に均等分割しました'],
       [/^已生成 (\d+) 个文件$/, '$1 個のファイルを生成しました'],
+      [/^(.*) · (\d+) 个文件$/, '$1 · $2 ファイル'],
+      [/^(\d+) 个文件$/, '$1 ファイル'],
       [/^裁切 (\d+)×(\d+)$/, 'トリミング $1×$2'],
       [/(\d+) 帧 · /, '$1 フレーム · '],
       [/^下载 (.+)$/, '$1 をダウンロード'],
@@ -3709,6 +4432,8 @@
       [/^正在编码片段 (\d+)\/(\d+)…$/, '正在編碼片段 $1/$2…'],
       [/^已均分为 (\d+) 段$/, '已均分為 $1 段'],
       [/^已生成 (\d+) 个文件$/, '已產生 $1 個檔案'],
+      [/^(.*) · (\d+) 个文件$/, '$1 · $2 個檔案'],
+      [/^(\d+) 个文件$/, '$1 個檔案'],
       [/^下载 (.+)$/, '下載 $1'],
       [/^正在导出 (\d+)%$/, '正在匯出 $1%'],
       [/^正在打包 (\d+)%$/, '正在打包 $1%'],
