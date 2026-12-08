@@ -237,6 +237,26 @@
   .dlg-btn.danger{border-color:rgba(255,96,96,.5);background:rgba(255,96,96,.14);color:#ff9a9a;}
   .touch-only{display:none;}
 
+  /* ---------- 带进度的主按钮（打包下载） ---------- */
+  .btn-progress{position:relative;overflow:hidden;isolation:isolate;}
+  .btn-progress .fill{
+    position:absolute;left:0;top:0;bottom:0;width:0;
+    background:rgba(255,255,255,.26);
+    transition:width .18s linear;pointer-events:none;z-index:0;
+    overflow:hidden;
+  }
+  .btn-progress.busy .fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-100%);
+    animation:btnSweep 1.1s linear infinite;
+  }
+  .btn-progress .lbl{position:relative;z-index:1;}
+  .btn-progress.busy{cursor:progress;}
+  @keyframes btnSweep{to{transform:translateX(100%);}}
+  .btn-progress:disabled{cursor:not-allowed;}
+  .btn-progress:disabled:not(.busy){opacity:.62;filter:saturate(.55);box-shadow:none;}
+
   .dropzone{
     position:absolute;inset:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
@@ -680,7 +700,7 @@
   <div class="brand">
     <div class="logo">CS</div>
     <h1>ClipSnap <span class="cn">截影</span></h1>
-    <span class="ver">v1.6.6</span>
+    <span class="ver">v1.6.7</span>
   </div>
   <div class="head-actions">
     <label class="lang-wrap" title="Language / 语言">
@@ -693,7 +713,9 @@
     </label>
     <a class="btn ghost" href="./intro.html" id="lnkIntro">介绍</a>
     <button class="btn ghost" id="btnPickFile">导入视频</button>
-    <button class="btn primary" id="btnExportAll" disabled>导出全部</button>
+    <button class="btn primary btn-progress" id="btnExportAll" disabled aria-busy="false">
+      <i class="fill" aria-hidden="true"></i><span class="lbl">导出全部</span>
+    </button>
   </div>
 </header>
 
@@ -870,7 +892,9 @@
         <div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>
       </div>
       <div style="margin-top:10px;display:none" id="zipWrap">
-        <button class="btn primary" id="btnZip" style="width:100%;justify-content:center">打包下载全部 ZIP</button>
+        <button class="btn primary btn-progress" id="btnZip" style="width:100%;justify-content:center" disabled aria-busy="false">
+          <i class="fill" aria-hidden="true"></i><span class="lbl">打包下载全部 ZIP</span>
+        </button>
       </div>
     </div>
   </aside>
@@ -1247,6 +1271,7 @@
     segments: [],
     selectedId: null,
     exporting: false,
+    zipping: false,
     results: [],
     seq: 0,
     settings: {
@@ -2328,9 +2353,53 @@
   }
   /* ================= 编码导出 ================= */
   function syncExportBtn() {
-    els.btnExportAll.disabled = state.exporting || !state.segments.length;
-    const fmt = state.settings.format || 'gif';
-    els.btnExportAll.textContent = state.exporting ? '正在导出…' : '导出全部';
+    const busy = !!state.exporting;
+    els.btnExportAll.disabled = busy || !state.segments.length;
+    els.btnExportAll.classList.toggle('busy', busy);
+    els.btnExportAll.setAttribute('aria-busy', busy ? 'true' : 'false');
+    if (!busy) {
+      paintProgressBtn(els.btnExportAll, 0, null);
+      setBtnLabel(els.btnExportAll, '导出全部');
+    }
+    syncZipBtn();
+  }
+
+  /* ---------- 主按钮内进度（导出 / 打包） ---------- */
+  function setBtnLabel(el, text) {
+    if (!el) return;
+    const lbl = el.querySelector('.lbl');
+    if (lbl) { if (lbl.textContent !== text) lbl.textContent = text; return; }
+    if (el.textContent !== text) el.textContent = text;
+  }
+  function paintProgressBtn(el, pct, verb) {
+    if (!el) return;
+    const p = clamp(pct, 0, 100);
+    const fill = el.querySelector('.fill');
+    if (fill) fill.style.width = p.toFixed(1) + '%';
+    if (verb) {
+      const n = Math.round(p);
+      if (el.dataset.pct !== String(n)) {
+        el.dataset.pct = String(n);
+        setBtnLabel(el, `${verb} ${n}%`);
+      }
+    } else if (el.dataset.pct) {
+      delete el.dataset.pct;
+    }
+  }
+  function syncZipBtn() {
+    if (!els.btnZip) return;
+    const busy = !!state.exporting || !!state.zipping;
+    const has = state.results.length > 0;
+    if (els.zipWrap) {
+      els.zipWrap.style.display = (busy || has || state.segments.length) ? 'block' : 'none';
+    }
+    els.btnZip.disabled = busy || !has;
+    els.btnZip.classList.toggle('busy', busy);
+    els.btnZip.setAttribute('aria-busy', busy ? 'true' : 'false');
+    if (!busy) {
+      paintProgressBtn(els.btnZip, 0, null);
+      setBtnLabel(els.btnZip, '打包下载全部 ZIP');
+    }
   }
 
   function setProgress(segIdx, totalSeg, frame, totalFrame, label) {
@@ -2339,6 +2408,10 @@
     els.progressInner.style.width = pct.toFixed(1) + '%';
     els.progressText.classList.add('on');
     els.progressText.textContent = label || `片段 ${segIdx + 1}/${totalSeg} · 帧 ${frame}/${totalFrame}`;
+    if (state.exporting) {
+      paintProgressBtn(els.btnExportAll, pct, '正在导出');
+      paintProgressBtn(els.btnZip, pct, '正在导出');
+    }
   }
   function hideProgress() {
     els.progress.classList.remove('on');
@@ -3192,7 +3265,7 @@
     els.resCount.textContent = state.results.length;
     if (!state.results.length) {
       els.results.innerHTML = '<div class="foot-note">导出后每段各生成一个文件，可单独下载或打包 ZIP。</div>';
-      els.zipWrap.style.display = 'none';
+      syncZipBtn();
       return;
     }
     const frag = document.createDocumentFragment();
@@ -3231,7 +3304,7 @@
       frag.appendChild(item);
     });
     els.results.replaceChildren(frag);
-    els.zipWrap.style.display = 'block';
+    syncZipBtn();
   }
 
   /* ---- ZIP（store 模式，不压缩，GIF 本身已压缩） ---- */
@@ -3324,15 +3397,29 @@
   }
 
   els.btnZip.addEventListener('click', async () => {
-    if (!state.results.length) return;
-    const files = [];
-    for (let i = 0; i < state.results.length; i++) {
-      const r = state.results[i];
-      const buf = new Uint8Array(await r.blob.arrayBuffer());
-      files.push({ name: r.name, data: buf });
+    if (!state.results.length || state.exporting || state.zipping) return;
+    state.zipping = true;
+    syncZipBtn();
+    paintProgressBtn(els.btnZip, 0, '正在打包');
+    try {
+      const files = [];
+      for (let i = 0; i < state.results.length; i++) {
+        const r = state.results[i];
+        paintProgressBtn(els.btnZip, (i / state.results.length) * 92, '正在打包');
+        const buf = new Uint8Array(await r.blob.arrayBuffer());
+        files.push({ name: r.name, data: buf });
+      }
+      paintProgressBtn(els.btnZip, 96, '正在打包');
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      const zip = makeZip(files);
+      downloadBlob(zip, `${state.fileName}_clips.zip`);
+    } catch (err) {
+      console.error(err);
+      toast('打包出错了：' + (err && err.message ? err.message : '未知错误'));
+    } finally {
+      state.zipping = false;
+      syncZipBtn();
     }
-    const zip = makeZip(files);
-    downloadBlob(zip, `${state.fileName}_clips.zip`);
   });
 
   function downloadBlob(blob, name) {
@@ -3597,7 +3684,10 @@
       [/(\d+) 帧 · /, '$1 frames · '],
       [/^下载 (.+)$/, 'Download $1'],
       [/^([\d.]+)s 总时长 · ([\d.]+)px\/s$/, '$1s total · $2px/s'],
-      [/^导出出错了：/, 'Export failed: ']
+      [/^导出出错了：/, 'Export failed: '],
+      [/^正在导出 (\d+)%$/, 'Exporting $1%'],
+      [/^正在打包 (\d+)%$/, 'Packing $1%'],
+      [/^打包出错了：/, 'Packaging failed: ']
     ],
     'ja': [
       [/^(\d+) 段$/, '$1 個のクリップ'],
@@ -3609,14 +3699,20 @@
       [/(\d+) 帧 · /, '$1 フレーム · '],
       [/^下载 (.+)$/, '$1 をダウンロード'],
       [/^([\d.]+)s 总时长 · ([\d.]+)px\/s$/, '$1 秒 · $2px/秒'],
-      [/^导出出错了：/, '書き出しエラー：']
+      [/^导出出错了：/, '書き出しエラー：'],
+      [/^正在导出 (\d+)%$/, '書き出し中 $1%'],
+      [/^正在打包 (\d+)%$/, 'パッケージ中 $1%'],
+      [/^打包出错了：/, 'パッケージ作成エラー：']
     ],
     'zh-TW': [
       [/^(\d+) 段$/, '$1 段'],
       [/^正在编码片段 (\d+)\/(\d+)…$/, '正在編碼片段 $1/$2…'],
       [/^已均分为 (\d+) 段$/, '已均分為 $1 段'],
       [/^已生成 (\d+) 个文件$/, '已產生 $1 個檔案'],
-      [/^下载 (.+)$/, '下載 $1']
+      [/^下载 (.+)$/, '下載 $1'],
+      [/^正在导出 (\d+)%$/, '正在匯出 $1%'],
+      [/^正在打包 (\d+)%$/, '正在打包 $1%'],
+      [/^打包出错了：/, '打包出錯了：']
     ]
   };
 
