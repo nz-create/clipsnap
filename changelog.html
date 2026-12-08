@@ -92,6 +92,122 @@
     .head{padding:36px 0 20px}
     .ver{padding-left:20px}
   }
+  /* ===== Apple HIG 深色主题（与工作台统一） ===== */
+  :root{
+    color-scheme:dark;
+    --bg:#000;--bg-soft:#1c1c1e;--panel:#1c1c1e;--panel-2:#2c2c2e;--panel-3:#3a3a3c;
+    --line:#3a3a3c;--hair:rgba(84,84,88,.55);
+    --text:#fff;--muted:rgba(235,235,245,.62);--muted-2:rgba(235,235,245,.34);
+    --accent:#ff9f0a;--accent-2:#0a84ff;--green:#30d158;--red:#ff453a;
+    --r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:10px;
+    --sh-2:0 12px 32px rgba(0,0,0,.5);
+  }
+  body{
+    background:#000;color:var(--text);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    letter-spacing:.005em;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(900px 480px at 22% -14%, rgba(255,159,10,.10), transparent 60%);
+  }
+  .wrap,header,section,footer,.list,.head{position:relative;z-index:1;}
+  header{
+    background:rgba(0,0,0,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:.5px solid var(--hair);
+  }
+  .nav{height:56px;}
+  .logo{
+    border-radius:8px;
+    background:linear-gradient(180deg,#ffb340,var(--accent));color:#1a1000;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand{font-weight:660;letter-spacing:-.01em;}
+  .nav nav,.nav .links{color:var(--muted);font-size:13.5px;}
+  .nav nav a,.nav .links a{transition:color .16s;}
+  .nav nav a:hover,.nav .links a:hover{color:var(--text);}
+  .cta,.btn-main{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:#1a1000;font-weight:640;
+    border-radius:var(--r-sm);box-shadow:0 8px 20px rgba(255,159,10,.18);
+    transition:background .16s,transform .12s;
+  }
+  .cta{height:32px;padding:0 14px;font-size:13.5px;}
+  .cta:hover,.btn-main:hover{background:#ffb237;filter:none;}
+  .btn-main:active,.cta:active{transform:scale(.98);}
+  .lang{
+    background:var(--panel-2);border:0;border-radius:var(--r-sm);
+    color:var(--text);height:32px;padding:0 10px;font-size:12.5px;
+  }
+  .lang:hover{background:var(--panel-3);}
+
+  h1{letter-spacing:-.025em;font-weight:700;}
+  h1 em{background:linear-gradient(120deg,#ffb340,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lead{color:var(--muted);}
+  .tag,.latest-pill{
+    background:rgba(255,255,255,.06);border:.5px solid var(--hair);border-radius:999px;
+    color:var(--muted);font-size:12.5px;
+  }
+  .dot{background:var(--green);box-shadow:0 0 8px rgba(48,209,88,.8);}
+  .hint{color:var(--muted-2);}
+  .btn-ghost{
+    background:var(--panel-2);border:0;border-radius:var(--r-sm);color:var(--text);
+    transition:background .16s;
+  }
+  .btn-ghost:hover{background:var(--panel-3);border:0;}
+  .shot{
+    border:0;border-radius:var(--r-lg);background:var(--panel);
+    box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1), 0 30px 70px rgba(0,0,0,.6);
+  }
+  .shot figcaption{border-top:.5px solid var(--hair);color:var(--muted);}
+
+  section{border-top:.5px solid var(--hair);}
+  h2{letter-spacing:-.02em;font-weight:660;}
+  .sub{color:var(--muted);}
+
+  .card,.step,.tbl,.upd-card,details{
+    background:var(--panel);border:0;border-radius:var(--r-md);
+    box-shadow:inset 0 0 0 .5px rgba(255,255,255,.07);
+  }
+  .card p,.step p,.upd-card li,details p{color:var(--muted);}
+  .card h3,.step h3,.upd-card h3{font-weight:620;letter-spacing:-.01em;}
+  .ico{background:rgba(255,159,10,.14);color:var(--accent);border-radius:var(--r-xs);}
+  table th{color:var(--muted);font-weight:600;}
+  th,td{border-bottom:.5px solid var(--hair);}
+  .good{color:var(--green);}
+  .warn{color:var(--accent);}
+  .step::before{
+    background:rgba(255,159,10,.16);color:var(--accent);border:0;
+  }
+  details[open]{box-shadow:inset 0 0 0 1px rgba(255,159,10,.22);}
+  summary{font-weight:600;}
+  summary::after{color:var(--accent);}
+  .cta-box{
+    background:linear-gradient(180deg, rgba(255,159,10,.12), rgba(28,28,30,1) 60%), var(--panel);
+    border:0;border-radius:var(--r-lg);
+    box-shadow:inset 0 0 0 .5px rgba(255,159,10,.24);
+  }
+  .upd-card:hover{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18), 0 10px 26px rgba(0,0,0,.45);transform:translateY(-1px);border:0;}
+  .upd-v{font-weight:660;}
+  .upd-tag,.tag{border:0;font-weight:600;}
+  .upd-tag.new,.tag.new{color:var(--green);background:rgba(48,209,88,.16);}
+  .upd-tag.improve,.tag.improve{color:var(--accent-2);background:rgba(10,132,255,.18);}
+  .upd-tag.fix,.tag.fix{color:var(--accent);background:rgba(255,159,10,.16);}
+  .upd-date,.ver time{color:var(--muted-2);}
+  .upd-card li::before,.ver li::before{background:var(--muted-2);}
+  .more,.back{color:var(--accent);font-weight:560;}
+  footer{border-top:.5px solid var(--hair);color:var(--muted-2);}
+  .ver{border-left:.5px solid var(--hair);}
+  .ver::before{background:var(--panel-3);border:0;}
+  .ver.is-latest::before{background:var(--accent);box-shadow:0 0 10px rgba(255,159,10,.6);}
+  .ver-v{font-weight:660;}
+  .ver li{color:var(--muted);}
+  .ver h2{font-weight:620;letter-spacing:-.015em;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#48484a;border-radius:10px;border:2px solid #000;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px;}
 </style>
 </head>
 <body>
@@ -116,13 +232,22 @@
 
 <main class="wrap">
   <div class="head">
-    <div class="latest-pill"><span class="dot"></span><span id="latestPill">最新版本 v1.6.16</span></div>
+    <div class="latest-pill"><span class="dot"></span><span id="latestPill">最新版本 v1.7.0</span></div>
     <h1 id="pageH1">更新记录</h1>
     <p class="lead" id="pageLead">每一次改动都在这里。按时间从新到旧排列，只讲「你能用到什么」，不写技术细节。</p>
   </div>
 
   <div class="list" id="verList">
     <!-- static:begin -->
+    <article class="ver" id="v1.7.0"><div class="ver-head"><span class="ver-v">v1.7.0</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>全新界面：按 Apple 设计规范重做</h2><ul><li>配色、圆角、间距、字号统一到一套规则，深色下看起来更干净、更耐看</li><li>导出设置从三列小格子改成一列设置项，手机上一眼看清每一项，点按区域也更大</li><li>片段列表、导出结果、窗口查看全部换成 iOS 风格的分组与开关，操作反馈更一致</li><li>手机上导出按钮吸在底部，翻看设置时也一直点得到；标签栏换成 iOS 分段控件</li><li>介绍页与更新记录页同步换新，界面截图也一起更新</li><li>手机、平板上的下方面板高度跟着内容走，短内容不再留下大片空白</li></ul></article>
+    <article class="ver" id="v1.6.25"><div class="ver-head"><span class="ver-v">v1.6.25</span><span class="tag fix">修复</span><time datetime="2026-12-08">2026-12-08</time></div><h2>悬停预览离开就收起</h2><ul><li>鼠标移出时间轴后，预览小窗有时会留在原地，现在只要离开就会立刻消失</li><li>快速甩出去、把鼠标拖到浏览器外面、时间轴放大后滚到别处，这些小窗现在都能正常收起</li><li>切到别的标签页、窗口失去焦点的时候也会自动收起</li></ul></article>
+    <article class="ver" id="v1.6.24"><div class="ver-head"><span class="ver-v">v1.6.24</span><span class="tag fix">修复</span><time datetime="2026-12-08">2026-12-08</time></div><h2>大图里勾选更顺手了</h2><ul><li>在大图模式下方的小图上，点右上角的小圆圈就能勾选或取消这一张，不会再顺带把大图切走</li><li>勾选后上方「下载选中」「打包选中」的数量会跟着变，方便只导出手里想要的那几张</li><li>圆圈的点击范围比看着更大，手机上也不容易点空</li></ul></article>
+    <article class="ver" id="v1.6.23"><div class="ver-head"><span class="ver-v">v1.6.23</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>新增「大图」看图模式</h2><ul><li>多了一种浏览方式：中间一张大图，下面一排小图，像看图软件一样一张张翻着挑</li><li>可以用左右按钮或键盘方向键切换，点下面的小图直接跳过去，选中的会打勾</li><li>「显示大小」改成滑动条，想多大拖到多大，平铺和紧凑模式都跟着变</li><li>尺寸调到最小时会自动隐藏多余的按钮，卡片不会被挤成好几行</li></ul></article>
+    <article class="ver" id="v1.6.22"><div class="ver-head"><span class="ver-v">v1.6.22</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>结果窗口能换样子了</h2><ul><li>原来的「平铺查看」升级成「窗口查看」，打开就是平铺的大图网格</li><li>右上角可以切换浏览方式：平铺看大图、紧凑一屏看更多、列表一行一个看得最清楚</li><li>右下角「显示大小」有小中大三档，缩略图想多大就多大，挑图更顺手</li><li>选过的模式和大小会被记住，下次打开还是你习惯的样子</li></ul></article>
+    <article class="ver" id="v1.6.21"><div class="ver-head"><span class="ver-v">v1.6.21</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>结果可以平铺着挑</h2><ul><li>导出结果新增「平铺查看」，一次看到全部结果，缩略图铺开，不用一条条往下翻</li><li>点卡片选中想要的那几个，工具条上可以直接「下载选中」或「打包选中」</li><li>每张卡片标着格式、尺寸和体积，点「看大图」能放大细看</li><li>平铺窗口开着时又导出了新结果，会自动刷新出来</li></ul></article>
+    <article class="ver" id="v1.6.20"><div class="ver-head"><span class="ver-v">v1.6.20</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>悬停预览会循环播放选中的片段</h2><ul><li>开「实时播放」后，鼠标停在已经框好的片段上，浮窗会一直循环播放这一段，不用来回拖动时间轴</li><li>从鼠标停下的位置开始播，到出点自动回到入点继续，跟播放器看片一样自然</li><li>浮窗里会标出正在循环的起止时间，一眼知道这段是哪儿到哪儿</li><li>鼠标停在片段之间的空档还是正常连续播放；移开时间轴就停止预览</li></ul></article>
+    <article class="ver" id="v1.6.19"><div class="ver-head"><span class="ver-v">v1.6.19</span><span class="tag fix">修复</span><time datetime="2026-12-08">2026-12-08</time></div><h2>修好了介绍页「更新」跳错页面的问题</h2><ul><li>在介绍页点顶部的「更新」「功能」「常见问题」等导航，现在会稳稳地滚到对应位置，不再莫名跳回工作台</li><li>卡片点进更新记录页、以及更新记录页返回工作台、返回介绍页都正常了</li></ul></article>
+    <article class="ver" id="v1.6.18"><div class="ver-head"><span class="ver-v">v1.6.18</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>时间轴可以缩放了</h2><ul><li>按住 ⌘ 或 Ctrl 滚动滚轮，时间轴会以鼠标位置为中心放大缩小，最细可以放到 2400%</li><li>放大后刻度会自动变细，最短能精确到 0.01 秒，逐帧对齐、微调片段边界都更容易</li><li>时间轴下方有 − 百分比 + 和「适配宽度」按钮，也有快捷键：⌘/Ctrl + +、-、0 和 Shift+Z</li><li>放大后可以横向滚动，触屏可以用两根手指拖动；播放时会自动跟着播放头走</li></ul></article>
     <article class="ver" id="v1.6.17"><div class="ver-head"><span class="ver-v">v1.6.17</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>更新记录有独立页面了</h2><ul><li>介绍页新增「最近更新」，一眼看到最近几个版本改了什么</li><li>点任意一条进入完整更新记录，所有版本按时间从新到旧排列</li><li>工作台顶部显示的版本号也能点开，随时查看最近改了什么</li><li>更新记录页同样支持四种语言，链接可以直接分享给朋友</li></ul></article>
     <article class="ver" id="v1.6.16"><div class="ver-head"><span class="ver-v">v1.6.16</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>「原始尺寸」导出现在真的清晰了</h2><ul><li>选择「原始尺寸」会按画面真实像素导出，不再被压缩到 800px 宽，1080p 的视频终于能拿到 1080p 的图</li><li>宽度档位新增 800、1024、1280，需要更大更清晰可以直接选</li><li>设置里会显示「实际 1280×720」，导出前就能看清最终分辨率</li><li>MP4 在同样分辨率下细节更扎实，文件会稍微大一点</li></ul></article>
     <article class="ver" id="v1.6.15"><div class="ver-head"><span class="ver-v">v1.6.15</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>悬停预览可以「真播放」了</h2><ul><li>鼠标在时间轴上滑动，预览浮窗里会直接播放那个位置的画面，移开就停下</li><li>想回到原来的逐帧预览，点时间轴右边的「静态帧」就好</li><li>预览会自动跟随裁切范围，看到什么就导出什么</li><li>手机上会隐藏这组开关，因为触屏没有悬停这个动作</li></ul></article>

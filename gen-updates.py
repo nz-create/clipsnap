@@ -30,5 +30,7 @@ ui = {
 }
 ui['zh-TW'] = conv(ui['zh-CN'])
 d['ui'] = ui
+d['latest'] = d['versions'][0]['v']
+d['updated'] = d['versions'][0]['date']
 (root / 'updates.js').write_text('window.UPDATES = ' + json.dumps(d, ensure_ascii=False, indent=1) + ';\n')
 print('updates.js: %d versions' % len(d['versions']))

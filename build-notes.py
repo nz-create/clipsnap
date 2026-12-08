@@ -26,6 +26,13 @@ def card(item, k='zh'):
             '<span class="upd-date">%s</span></div><h3>%s</h3><ul>%s</ul></a>' % (
                 item['v'], item['v'], item['tag'], ui[item['tag']], item['date'], t['title'], lis))
 
+# changelog：版本胶囊同步到最新
+p = root / 'changelog.html'
+s = p.read_text()
+s = re.sub(r'(<span id="latestPill">)[^<]*(</span>)',
+           lambda m: m.group(1) + '最新版本 ' + vers[0]['v'] + m.group(2), s, count=1)
+p.write_text(s)
+
 # changelog：完整列表
 p = root / 'changelog.html'
 s = p.read_text()

@@ -1,6 +1,288 @@
 {
  "versions": [
   {
+   "v": "v1.7.0",
+   "date": "2026-12-08",
+   "tag": "improve",
+   "zh": {
+    "title": "全新界面：按 Apple 设计规范重做",
+    "items": [
+     "配色、圆角、间距、字号统一到一套规则，深色下看起来更干净、更耐看",
+     "导出设置从三列小格子改成一列设置项，手机上一眼看清每一项，点按区域也更大",
+     "片段列表、导出结果、窗口查看全部换成 iOS 风格的分组与开关，操作反馈更一致",
+     "手机上导出按钮吸在底部，翻看设置时也一直点得到；标签栏换成 iOS 分段控件",
+     "介绍页与更新记录页同步换新，界面截图也一起更新",
+     "手机、平板上的下方面板高度跟着内容走，短内容不再留下大片空白"
+    ]
+   },
+   "en": {
+    "title": "Brand-new look, rebuilt on Apple's design guidelines",
+    "items": [
+     "Colors, corners, spacing and type now follow one system, and the dark theme reads cleaner",
+     "Export settings went from cramped three-column boxes to a single list, easy to scan and tap on phones",
+     "Clip list, results and the results window use iOS-style grouped rows, switches and buttons",
+     "On phones the export button stays pinned at the bottom, and the tab bar is now a segmented control",
+     "The intro and changelog pages match the new look, and the screenshots were refreshed",
+     "On phones and tablets the lower panel now hugs its content, so short lists no longer leave a big blank area"
+    ]
+   },
+   "ja": {
+    "title": "Apple のデザインガイドラインに沿ってUIを一新",
+    "items": [
+     "配色・角丸・余白・文字サイズを一つのルールに統一し、ダークテーマが見やすくなりました",
+     "書き出し設定は3列の小さな枠から1列のリストへ。スマホでも見やすく、押しやすくなりました",
+     "クリップ一覧・結果・結果ウィンドウを iOS 風のグループ表示に。スイッチやボタンも統一",
+     "スマホでは書き出しボタンが下部に固定され、設定をスクロールしても押せます。タブはセグメントコントロールに",
+     "紹介ページと更新履歴ページも新しいデザインに合わせ、スクリーンショットも更新しました",
+     "スマホ・タブレットの下部パネルは内容に合わせた高さになり、短い内容でも余白が残りません"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.25",
+   "date": "2026-12-08",
+   "tag": "fix",
+   "zh": {
+    "title": "悬停预览离开就收起",
+    "items": [
+     "鼠标移出时间轴后，预览小窗有时会留在原地，现在只要离开就会立刻消失",
+     "快速甩出去、把鼠标拖到浏览器外面、时间轴放大后滚到别处，这些小窗现在都能正常收起",
+     "切到别的标签页、窗口失去焦点的时候也会自动收起"
+    ]
+   },
+   "en": {
+    "title": "Hover preview now closes when you leave",
+    "items": [
+     "The preview popup could linger after the pointer left the timeline; now it closes right away",
+     "It also closes when you flick the mouse away quickly, drag outside the window, or scroll the zoomed timeline away",
+     "Switching tabs or losing window focus closes it too"
+    ]
+   },
+   "ja": {
+    "title": "ホバープレビューが離れると閉じるようになりました",
+    "items": [
+     "タイムラインからカーソルを外してもプレビューが残ることがありましたが、すぐ閉じるようになりました",
+     "素早く外へ動かす、ウィンドウの外へ出す、拡大後にスクロールするといった場合も正しく閉じます",
+     "別のタブに切り替えたりウィンドウが非アクティブになったときも閉じます"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.24",
+   "date": "2026-12-08",
+   "tag": "fix",
+   "zh": {
+    "title": "大图里勾选更顺手了",
+    "items": [
+     "在大图模式下方的小图上，点右上角的小圆圈就能勾选或取消这一张，不会再顺带把大图切走",
+     "勾选后上方「下载选中」「打包选中」的数量会跟着变，方便只导出手里想要的那几张",
+     "圆圈的点击范围比看着更大，手机上也不容易点空"
+    ]
+   },
+   "en": {
+    "title": "Ticking items in the big view is easier",
+    "items": [
+     "In the big preview, tap the small circle on a thumbnail to tick or untick it without switching the preview",
+     "The download and zip counters update right away, so you only export what you picked",
+     "The tap area is larger than it looks, which helps on phones"
+    ]
+   },
+   "ja": {
+    "title": "大きなプレビューでの選択が便利になりました",
+    "items": [
+     "大きなプレビュー表示で、サムネイル右上の小さな丸を押すと、表示を切り替えずに選択・解除できます",
+     "選択数は上部のダウンロード・ZIP の件数にすぐ反映されます",
+     "丸のタップ範囲は見た目より広く、スマートフォンでも押しやすくなりました"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.23",
+   "date": "2026-12-08",
+   "tag": "new",
+   "zh": {
+    "title": "新增「大图」看图模式",
+    "items": [
+     "多了一种浏览方式：中间一张大图，下面一排小图，像看图软件一样一张张翻着挑",
+     "可以用左右按钮或键盘方向键切换，点下面的小图直接跳过去，选中的会打勾",
+     "「显示大小」改成滑动条，想多大拖到多大，平铺和紧凑模式都跟着变",
+     "尺寸调到最小时会自动隐藏多余的按钮，卡片不会被挤成好几行"
+    ]
+   },
+   "en": {
+    "title": "New single-photo view",
+    "items": [
+     "A new way to browse: one large preview with a filmstrip of thumbnails underneath",
+     "Switch with the arrows or keyboard left and right, click a thumbnail to jump, tick the ones you want",
+     "The size control is now a slider, so you can drag thumbnails from small to large",
+     "At the smallest size extra buttons hide themselves so cards stay tidy"
+    ]
+   },
+   "ja": {
+    "title": "大きなプレビュー表示を追加しました",
+    "items": [
+     "大きなプレビューと下部のサムネイル一覧で見比べられる表示を追加しました",
+     "左右のボタンやキーボードの矢印キーで切り替え、サムネイルを押すとその画像に移動します",
+     "「表示サイズ」はスライダーになり、サムネイルの大きさを自由に調整できます",
+     "最小サイズでは余分なボタンが自動的に隠れ、カードが崩れません"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.22",
+   "date": "2026-12-08",
+   "tag": "new",
+   "zh": {
+    "title": "结果窗口能换样子了",
+    "items": [
+     "原来的「平铺查看」升级成「窗口查看」，打开就是平铺的大图网格",
+     "右上角可以切换浏览方式：平铺看大图、紧凑一屏看更多、列表一行一个看得最清楚",
+     "右下角「显示大小」有小中大三档，缩略图想多大就多大，挑图更顺手",
+     "选过的模式和大小会被记住，下次打开还是你习惯的样子"
+    ]
+   },
+   "en": {
+    "title": "The results window now has views",
+    "items": [
+     "The old tile view is now Windows view and opens straight into a large-thumbnail grid",
+     "Switch between grid, compact and list at the top right: big pictures, many at once, or one per row with full details",
+     "The size control at the bottom right offers small, medium and large thumbnails",
+     "Your last view and size are remembered next time"
+    ]
+   },
+   "ja": {
+    "title": "結果ウィンドウの表示を切り替えられます",
+    "items": [
+     "「タイル表示」を「ウィンドウ表示」に改め、開くと大きなサムネイルのグリッドになります",
+     "右上で表示方法を切り替えられます。グリッド／コンパクト／リストの3種類です",
+     "右下の「表示サイズ」でサムネイルを小・中・大に変更できます",
+     "選んだ表示方法とサイズは次回も引き継がれます"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.21",
+   "date": "2026-12-08",
+   "tag": "new",
+   "zh": {
+    "title": "结果可以平铺着挑",
+    "items": [
+     "导出结果新增「平铺查看」，一次看到全部结果，缩略图铺开，不用一条条往下翻",
+     "点卡片选中想要的那几个，工具条上可以直接「下载选中」或「打包选中」",
+     "每张卡片标着格式、尺寸和体积，点「看大图」能放大细看",
+     "平铺窗口开着时又导出了新结果，会自动刷新出来"
+    ]
+   },
+   "en": {
+    "title": "Browse all results at a glance",
+    "items": [
+     "The results panel now has a tile view that lays every export out in a grid",
+     "Click the ones you want, then download or zip just those from the toolbar",
+     "Each tile shows format, resolution and size, and View opens a full-size preview",
+     "New exports show up automatically while the tile view is open"
+    ]
+   },
+   "ja": {
+    "title": "結果を一覧でまとめて確認できます",
+    "items": [
+     "書き出し結果に「タイル表示」を追加し、すべての結果をサムネイルで一覧できます",
+     "欲しいものを選んで、ツールバーから「選択をダウンロード」「選択をまとめて ZIP」ができます",
+     "各タイルには形式・解像度・サイズが表示され、「拡大」で大きく確認できます",
+     "タイル表示を開いたまま新しく書き出すと自動で更新されます"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.20",
+   "date": "2026-12-08",
+   "tag": "new",
+   "zh": {
+    "title": "悬停预览会循环播放选中的片段",
+    "items": [
+     "开「实时播放」后，鼠标停在已经框好的片段上，浮窗会一直循环播放这一段，不用来回拖动时间轴",
+     "从鼠标停下的位置开始播，到出点自动回到入点继续，跟播放器看片一样自然",
+     "浮窗里会标出正在循环的起止时间，一眼知道这段是哪儿到哪儿",
+     "鼠标停在片段之间的空档还是正常连续播放；移开时间轴就停止预览"
+    ]
+   },
+   "en": {
+    "title": "Hover preview loops the clip you point at",
+    "items": [
+     "With live preview on, hovering over a clip keeps playing that clip on repeat, no more dragging back and forth",
+     "Playback starts where your cursor is and jumps back to the in-point once it reaches the out-point",
+     "The popup labels the range being looped, so you always know which part you are watching",
+     "Hovering over a gap still plays continuously; leaving the timeline stops the preview"
+    ]
+   },
+   "ja": {
+    "title": "ホバープレビューが選択したクリップをループ再生します",
+    "items": [
+     "「リアルタイム再生」をオンにすると、作成済みのクリップにカーソルを置くだけでその区間を繰り返し再生します",
+     "カーソルの位置から再生を始め、終了点に達すると開始点へ戻って続けます",
+     "ポップアップに再生中の範囲が表示されるので、どの区間を見ているかがすぐ分かります",
+     "クリップの間の空白では従来どおり連続再生し、タイムラインから離れると停止します"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.19",
+   "date": "2026-12-08",
+   "tag": "fix",
+   "zh": {
+    "title": "修好了介绍页「更新」跳错页面的问题",
+    "items": [
+     "在介绍页点顶部的「更新」「功能」「常见问题」等导航，现在会稳稳地滚到对应位置，不再莫名跳回工作台",
+     "卡片点进更新记录页、以及更新记录页返回工作台、返回介绍页都正常了"
+    ]
+   },
+   "en": {
+    "title": "Fixed nav links jumping to the app",
+    "items": [
+     "On the intro page, clicking Update, Features or FAQ now scrolls to that section instead of bouncing back to the editor",
+     "Opening the release notes from a card, and going back to the editor or intro from that page, both work as expected"
+    ]
+   },
+   "ja": {
+    "title": "紹介ページのナビゲーションが別ページに飛ぶ不具合を修正",
+    "items": [
+     "紹介ページ上部の「更新」「機能」「よくある質問」などを押すと、該当位置までスクロールします",
+     "カードから更新履歴を開く動作、更新履歴からアプリや紹介ページへ戻る動作も正常になりました"
+    ]
+   }
+  },
+  {
+   "v": "v1.6.18",
+   "date": "2026-12-08",
+   "tag": "new",
+   "zh": {
+    "title": "时间轴可以缩放了",
+    "items": [
+     "按住 ⌘ 或 Ctrl 滚动滚轮，时间轴会以鼠标位置为中心放大缩小，最细可以放到 2400%",
+     "放大后刻度会自动变细，最短能精确到 0.01 秒，逐帧对齐、微调片段边界都更容易",
+     "时间轴下方有 − 百分比 + 和「适配宽度」按钮，也有快捷键：⌘/Ctrl + +、-、0 和 Shift+Z",
+     "放大后可以横向滚动，触屏可以用两根手指拖动；播放时会自动跟着播放头走"
+    ]
+   },
+   "en": {
+    "title": "Timeline zoom is here",
+    "items": [
+     "Hold ⌘ or Ctrl and scroll to zoom in and out around the cursor, up to 2400%",
+     "Ruler ticks get finer as you zoom, down to 0.01 seconds, so trimming edges frame by frame is much easier",
+     "Use the − percentage + and Fit buttons under the timeline, or the shortcuts ⌘/Ctrl + +, - , 0 and Shift+Z",
+     "The timeline scrolls horizontally when zoomed, works with two fingers on touch, and follows the playhead during playback"
+    ]
+   },
+   "ja": {
+    "title": "タイムラインの拡大縮小に対応しました",
+    "items": [
+     "⌘ または Ctrl を押しながらスクロールすると、カーソル位置を中心に最大 2400% まで拡大できます",
+     "拡大すると目盛りが細かくなり、最小 0.01 秒単位で調整できるので、端の微調整がぐっと楽になります",
+     "タイムライン下の − パーセント ＋ と「幅に合わせる」ボタン、またはショートカットでも操作できます",
+     "拡大後は横スクロールでき、タッチでは二本指で移動します。再生中は再生ヘッドに追従します"
+    ]
+   }
+  },
+  {
    "v": "v1.6.17",
    "date": "2026-12-08",
    "tag": "new",

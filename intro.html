@@ -130,7 +130,7 @@
   .shot img{display:block;width:100%;height:auto}
   .shot figcaption{font-size:13px;color:var(--muted);padding:11px 16px;border-top:1px solid var(--line)}
 
-  section{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
+  section.wrap:not(.hero){padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
   section[id]{scroll-margin-top:74px}
   h2{font-size:clamp(21px,2.6vw,27px);letter-spacing:-.2px;margin-bottom:8px;font-weight:750}
   .sub{color:var(--muted);font-size:14.5px;margin-bottom:28px}
@@ -203,11 +203,127 @@
   }
   @media (max-width:560px){
     .grid{grid-template-columns:1fr}
-    section{padding-top:42px;padding-bottom:42px}
+    section.wrap:not(.hero){padding-top:42px;padding-bottom:42px}
     .cta-box{padding:24px 18px}
     table{font-size:12.6px}
     th,td{padding:9px 8px}
   }
+  /* ===== Apple HIG 深色主题（与工作台统一） ===== */
+  :root{
+    color-scheme:dark;
+    --bg:#000;--bg-soft:#1c1c1e;--panel:#1c1c1e;--panel-2:#2c2c2e;--panel-3:#3a3a3c;
+    --line:#3a3a3c;--hair:rgba(84,84,88,.55);
+    --text:#fff;--muted:rgba(235,235,245,.62);--muted-2:rgba(235,235,245,.34);
+    --accent:#ff9f0a;--accent-2:#0a84ff;--green:#30d158;--red:#ff453a;
+    --r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:10px;
+    --sh-2:0 12px 32px rgba(0,0,0,.5);
+  }
+  body{
+    background:#000;color:var(--text);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    letter-spacing:.005em;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(900px 480px at 22% -14%, rgba(255,159,10,.10), transparent 60%);
+  }
+  .wrap,header,section,footer,.list,.head{position:relative;z-index:1;}
+  header{
+    background:rgba(0,0,0,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:.5px solid var(--hair);
+  }
+  .nav{height:56px;}
+  .logo{
+    border-radius:8px;
+    background:linear-gradient(180deg,#ffb340,var(--accent));color:#1a1000;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand{font-weight:660;letter-spacing:-.01em;}
+  .nav nav,.nav .links{color:var(--muted);font-size:13.5px;}
+  .nav nav a,.nav .links a{transition:color .16s;}
+  .nav nav a:hover,.nav .links a:hover{color:var(--text);}
+  .cta,.btn-main{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:#1a1000;font-weight:640;
+    border-radius:var(--r-sm);box-shadow:0 8px 20px rgba(255,159,10,.18);
+    transition:background .16s,transform .12s;
+  }
+  .cta{height:32px;padding:0 14px;font-size:13.5px;}
+  .cta:hover,.btn-main:hover{background:#ffb237;filter:none;}
+  .btn-main:active,.cta:active{transform:scale(.98);}
+  .lang{
+    background:var(--panel-2);border:0;border-radius:var(--r-sm);
+    color:var(--text);height:32px;padding:0 10px;font-size:12.5px;
+  }
+  .lang:hover{background:var(--panel-3);}
+
+  h1{letter-spacing:-.025em;font-weight:700;}
+  h1 em{background:linear-gradient(120deg,#ffb340,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lead{color:var(--muted);}
+  .tag,.latest-pill{
+    background:rgba(255,255,255,.06);border:.5px solid var(--hair);border-radius:999px;
+    color:var(--muted);font-size:12.5px;
+  }
+  .dot{background:var(--green);box-shadow:0 0 8px rgba(48,209,88,.8);}
+  .hint{color:var(--muted-2);}
+  .btn-ghost{
+    background:var(--panel-2);border:0;border-radius:var(--r-sm);color:var(--text);
+    transition:background .16s;
+  }
+  .btn-ghost:hover{background:var(--panel-3);border:0;}
+  .shot{
+    border:0;border-radius:var(--r-lg);background:var(--panel);
+    box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1), 0 30px 70px rgba(0,0,0,.6);
+  }
+  .shot figcaption{border-top:.5px solid var(--hair);color:var(--muted);}
+
+  section{border-top:.5px solid var(--hair);}
+  h2{letter-spacing:-.02em;font-weight:660;}
+  .sub{color:var(--muted);}
+
+  .card,.step,.tbl,.upd-card,details{
+    background:var(--panel);border:0;border-radius:var(--r-md);
+    box-shadow:inset 0 0 0 .5px rgba(255,255,255,.07);
+  }
+  .card p,.step p,.upd-card li,details p{color:var(--muted);}
+  .card h3,.step h3,.upd-card h3{font-weight:620;letter-spacing:-.01em;}
+  .ico{background:rgba(255,159,10,.14);color:var(--accent);border-radius:var(--r-xs);}
+  table th{color:var(--muted);font-weight:600;}
+  th,td{border-bottom:.5px solid var(--hair);}
+  .good{color:var(--green);}
+  .warn{color:var(--accent);}
+  .step::before{
+    background:rgba(255,159,10,.16);color:var(--accent);border:0;
+  }
+  details[open]{box-shadow:inset 0 0 0 1px rgba(255,159,10,.22);}
+  summary{font-weight:600;}
+  summary::after{color:var(--accent);}
+  .cta-box{
+    background:linear-gradient(180deg, rgba(255,159,10,.12), rgba(28,28,30,1) 60%), var(--panel);
+    border:0;border-radius:var(--r-lg);
+    box-shadow:inset 0 0 0 .5px rgba(255,159,10,.24);
+  }
+  .upd-card:hover{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18), 0 10px 26px rgba(0,0,0,.45);transform:translateY(-1px);border:0;}
+  .upd-v{font-weight:660;}
+  .upd-tag,.tag{border:0;font-weight:600;}
+  .upd-tag.new,.tag.new{color:var(--green);background:rgba(48,209,88,.16);}
+  .upd-tag.improve,.tag.improve{color:var(--accent-2);background:rgba(10,132,255,.18);}
+  .upd-tag.fix,.tag.fix{color:var(--accent);background:rgba(255,159,10,.16);}
+  .upd-date,.ver time{color:var(--muted-2);}
+  .upd-card li::before,.ver li::before{background:var(--muted-2);}
+  .more,.back{color:var(--accent);font-weight:560;}
+  footer{border-top:.5px solid var(--hair);color:var(--muted-2);}
+  .ver{border-left:.5px solid var(--hair);}
+  .ver::before{background:var(--panel-3);border:0;}
+  .ver.is-latest::before{background:var(--accent);box-shadow:0 0 10px rgba(255,159,10,.6);}
+  .ver-v{font-weight:660;}
+  .ver li{color:var(--muted);}
+  .ver h2{font-weight:620;letter-spacing:-.015em;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#48484a;border-radius:10px;border:2px solid #000;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px;}
 </style>
 </head>
 <body>
@@ -359,10 +475,10 @@
     <h2>最近更新</h2>
     <p class="sub">每次改动都记在这里，只讲你能用到什么。</p>
     <div class="upd-grid" id="updList"><!-- UPDATES:START -->
-      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.17"><div class="upd-head"><span class="upd-v">v1.6.17</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>更新记录有独立页面了</h3><ul><li>介绍页新增「最近更新」，一眼看到最近几个版本改了什么</li><li>点任意一条进入完整更新记录，所有版本按时间从新到旧排列</li><li>工作台顶部显示的版本号也能点开，随时查看最近改了什么</li></ul></a>
-      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.16"><div class="upd-head"><span class="upd-v">v1.6.16</span><span class="upd-tag improve">改进</span><span class="upd-date">2026-12-08</span></div><h3>「原始尺寸」导出现在真的清晰了</h3><ul><li>选择「原始尺寸」会按画面真实像素导出，不再被压缩到 800px 宽，1080p 的视频终于能拿到 1080p 的图</li><li>宽度档位新增 800、1024、1280，需要更大更清晰可以直接选</li><li>设置里会显示「实际 1280×720」，导出前就能看清最终分辨率</li></ul></a>
-      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.15"><div class="upd-head"><span class="upd-v">v1.6.15</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>悬停预览可以「真播放」了</h3><ul><li>鼠标在时间轴上滑动，预览浮窗里会直接播放那个位置的画面，移开就停下</li><li>想回到原来的逐帧预览，点时间轴右边的「静态帧」就好</li><li>预览会自动跟随裁切范围，看到什么就导出什么</li></ul></a>
-      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.14"><div class="upd-head"><span class="upd-v">v1.6.14</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>刷新网页不再丢工作</h3><ul><li>视频、所有片段、播放位置和已经导出的结果都会自动存在浏览器里，刷新后自动恢复</li><li>关闭标签页或切到后台之前会再保存一次</li><li>导出的文件也能一起恢复（单次合计不超过 150MB），不用重新导出</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.7.0"><div class="upd-head"><span class="upd-v">v1.7.0</span><span class="upd-tag improve">改进</span><span class="upd-date">2026-12-08</span></div><h3>全新界面：按 Apple 设计规范重做</h3><ul><li>配色、圆角、间距、字号统一到一套规则，深色下看起来更干净、更耐看</li><li>导出设置从三列小格子改成一列设置项，手机上一眼看清每一项，点按区域也更大</li><li>片段列表、导出结果、窗口查看全部换成 iOS 风格的分组与开关，操作反馈更一致</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.25"><div class="upd-head"><span class="upd-v">v1.6.25</span><span class="upd-tag fix">修复</span><span class="upd-date">2026-12-08</span></div><h3>悬停预览离开就收起</h3><ul><li>鼠标移出时间轴后，预览小窗有时会留在原地，现在只要离开就会立刻消失</li><li>快速甩出去、把鼠标拖到浏览器外面、时间轴放大后滚到别处，这些小窗现在都能正常收起</li><li>切到别的标签页、窗口失去焦点的时候也会自动收起</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.24"><div class="upd-head"><span class="upd-v">v1.6.24</span><span class="upd-tag fix">修复</span><span class="upd-date">2026-12-08</span></div><h3>大图里勾选更顺手了</h3><ul><li>在大图模式下方的小图上，点右上角的小圆圈就能勾选或取消这一张，不会再顺带把大图切走</li><li>勾选后上方「下载选中」「打包选中」的数量会跟着变，方便只导出手里想要的那几张</li><li>圆圈的点击范围比看着更大，手机上也不容易点空</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.23"><div class="upd-head"><span class="upd-v">v1.6.23</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>新增「大图」看图模式</h3><ul><li>多了一种浏览方式：中间一张大图，下面一排小图，像看图软件一样一张张翻着挑</li><li>可以用左右按钮或键盘方向键切换，点下面的小图直接跳过去，选中的会打勾</li><li>「显示大小」改成滑动条，想多大拖到多大，平铺和紧凑模式都跟着变</li></ul></a>
     <!-- UPDATES:END --></div>
     <a class="more" href="./changelog.html" id="updMore">全部版本记录 →</a>
   </section>
