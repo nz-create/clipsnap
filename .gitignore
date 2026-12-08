@@ -1,1 +1,18 @@
+# 本地个人文档（内容与 NAMING.md 相同，不入库）
 项目命名规范.md
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*~
+
+# 日志
+*.log
