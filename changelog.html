@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新记录 · ClipSnap 截影</title>
+<meta name="description" content="ClipSnap 截影的版本更新记录：新增了哪些功能、改进了什么体验、修复了哪些问题，用普通用户看得懂的方式记录每一次变化。">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="./changelog.html">
+<link rel="alternate" hreflang="zh-CN" href="./changelog.html?lang=zh-CN">
+<link rel="alternate" hreflang="zh-TW" href="./changelog.html?lang=zh-TW">
+<link rel="alternate" hreflang="en" href="./changelog.html?lang=en">
+<link rel="alternate" hreflang="ja" href="./changelog.html?lang=ja">
+<link rel="alternate" hreflang="x-default" href="./changelog.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="更新记录 · ClipSnap 截影">
+<meta property="og:description" content="ClipSnap 截影的版本更新记录，用普通用户看得懂的方式记录每一次变化。">
+<meta property="og:image" content="./shot-app.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "ClipSnap 截影 · 更新记录",
+  "description": "ClipSnap 截影的版本更新记录：新增了哪些功能、改进了什么体验、修复了哪些问题。",
+  "inLanguage": "zh-CN",
+  "isPartOf": { "@type": "SoftwareApplication", "name": "ClipSnap 截影", "applicationCategory": "MultimediaApplication" }
+}
+</script>
+<style>
+  :root{
+    --bg:#0b0d12;--bg-soft:#101420;--panel:#141922;--line:#232b39;
+    --text:#e9edf4;--muted:#8f9bb0;--accent:#ff8a3d;--accent-2:#4ea1ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 15% -10%,#172033 0%,var(--bg) 55%) no-repeat,var(--bg);
+    color:var(--text);font:15px/1.75 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:rgba(11,13,18,.72);position:sticky;top:0;backdrop-filter:blur(10px);z-index:9}
+  .nav{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;margin:0 auto;padding:0 20px}
+  .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#ffb066);color:#20130a;font-weight:800;font-size:12px;display:grid;place-items:center}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .brand span{color:var(--muted);font-weight:500;font-size:13px;margin-left:4px}
+  .nav .links{margin-left:auto;display:flex;gap:18px;font-size:14px;color:var(--muted)}
+  .nav .links a:hover{color:var(--text)}
+  .cta{background:var(--accent);color:#20130a;font-weight:700;padding:8px 16px;border-radius:9px;font-size:14px;margin-left:18px}
+  .lang{background:#141922;color:#dbe3ef;border:1px solid #232b39;border-radius:9px;padding:7px 9px;font-size:13px;cursor:pointer;margin-left:14px}
+  .lang:hover{border-color:#3a4457}
+
+  .head{padding:54px 0 26px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.3;letter-spacing:-.4px;font-weight:800;margin-bottom:10px}
+  .lead{color:#b9c3d3;font-size:15.5px;max-width:640px}
+  .latest-pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);padding:5px 11px;border-radius:999px;background:var(--panel);margin-bottom:16px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+
+  .list{padding-bottom:40px;position:relative}
+  .ver{position:relative;padding:0 0 28px 26px;border-left:1px solid var(--line);scroll-margin-top:78px}
+  .ver:last-child{border-left-color:transparent;padding-bottom:0}
+  .ver::before{content:"";position:absolute;left:-4.5px;top:8px;width:8px;height:8px;border-radius:50%;background:#2c3648;border:1px solid #3d4a60}
+  .ver.is-latest::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(255,138,61,.5)}
+  .ver-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .ver-v{color:var(--text);font-weight:750;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid;line-height:1.6}
+  .tag.new{color:#3ddc84;border-color:#2b5c42;background:#12251b}
+  .tag.improve{color:#4ea1ff;border-color:#223d5c;background:#101d29}
+  .tag.fix{color:#ffc857;border-color:#5c4a22;background:#241d10}
+  .ver time{margin-left:2px;color:#6f7c91;font-variant-numeric:tabular-nums}
+  .ver h2{font-size:16.5px;font-weight:700;margin:7px 0 9px;letter-spacing:-.1px}
+  .ver ul{list-style:none;display:grid;gap:6px}
+  .ver li{position:relative;padding-left:13px;font-size:14px;color:#a8b4c6;line-height:1.7}
+  .ver li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:#4a5568}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13px;margin-top:30px}
+  .foot{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;max-width:1040px;margin:0 auto;padding:0 20px}
+  .foot a:hover{color:var(--text)}
+  .back{display:inline-block;margin-top:22px;color:var(--accent);font-size:14px}
+
+  @media (max-width:560px){
+    .brand{white-space:nowrap}
+    .brand span{display:none}
+    .nav{gap:8px}
+    .cta{padding:7px 12px;font-size:13px;white-space:nowrap;margin-left:10px}
+    .lang{margin-left:6px;padding:6px 7px;font-size:12px;max-width:110px}
+  }
+  @media (max-width:600px){
+    .nav .links{display:none}
+    .head{padding:36px 0 20px}
+    .ver{padding-left:20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">CS</div>
+    <div class="brand">ClipSnap<span>截影</span></div>
+    <div class="links">
+      <a href="./intro.html" data-ui="intro">介绍</a>
+      <a href="./changelog.html" data-ui="updates">更新</a>
+    </div>
+    <select id="langSel" class="lang" aria-label="Language">
+      <option value="zh-CN">简体中文</option>
+      <option value="zh-TW">繁體中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+    <a class="cta" href="./index.html" data-ui="work">打开工作台</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div class="latest-pill"><span class="dot"></span><span id="latestPill">最新版本 v1.6.16</span></div>
+    <h1 id="pageH1">更新记录</h1>
+    <p class="lead" id="pageLead">每一次改动都在这里。按时间从新到旧排列，只讲「你能用到什么」，不写技术细节。</p>
+  </div>
+
+  <div class="list" id="verList">
+    <!-- static:begin -->
+    <article class="ver" id="v1.6.17"><div class="ver-head"><span class="ver-v">v1.6.17</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>更新记录有独立页面了</h2><ul><li>介绍页新增「最近更新」，一眼看到最近几个版本改了什么</li><li>点任意一条进入完整更新记录，所有版本按时间从新到旧排列</li><li>工作台顶部显示的版本号也能点开，随时查看最近改了什么</li><li>更新记录页同样支持四种语言，链接可以直接分享给朋友</li></ul></article>
+    <article class="ver" id="v1.6.16"><div class="ver-head"><span class="ver-v">v1.6.16</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>「原始尺寸」导出现在真的清晰了</h2><ul><li>选择「原始尺寸」会按画面真实像素导出，不再被压缩到 800px 宽，1080p 的视频终于能拿到 1080p 的图</li><li>宽度档位新增 800、1024、1280，需要更大更清晰可以直接选</li><li>设置里会显示「实际 1280×720」，导出前就能看清最终分辨率</li><li>MP4 在同样分辨率下细节更扎实，文件会稍微大一点</li></ul></article>
+    <article class="ver" id="v1.6.15"><div class="ver-head"><span class="ver-v">v1.6.15</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>悬停预览可以「真播放」了</h2><ul><li>鼠标在时间轴上滑动，预览浮窗里会直接播放那个位置的画面，移开就停下</li><li>想回到原来的逐帧预览，点时间轴右边的「静态帧」就好</li><li>预览会自动跟随裁切范围，看到什么就导出什么</li><li>手机上会隐藏这组开关，因为触屏没有悬停这个动作</li></ul></article>
+    <article class="ver" id="v1.6.14"><div class="ver-head"><span class="ver-v">v1.6.14</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>刷新网页不再丢工作</h2><ul><li>视频、所有片段、播放位置和已经导出的结果都会自动存在浏览器里，刷新后自动恢复</li><li>关闭标签页或切到后台之前会再保存一次</li><li>导出的文件也能一起恢复（单次合计不超过 150MB），不用重新导出</li><li>导入新视频时才会覆盖上一次的记录</li></ul></article>
+    <article class="ver" id="v1.6.13"><div class="ver-head"><span class="ver-v">v1.6.13</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>处理中的提示更清楚了</h2><ul><li>处理时的鼠标换成带进度环和小锁的样式，不再用系统的转圈，那容易被误认为卡死</li><li>鼠标在时间轴上会跟着显示「正在处理，完成前不可操作」</li><li>处理期间时间轴会轻微变暗，提示现在不能动</li></ul></article>
+    <article class="ver" id="v1.6.12"><div class="ver-head"><span class="ver-v">v1.6.12</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>打包的 ZIP 一眼看出格式</h2><ul><li>单批打包的文件名带上格式前缀，例如 GIF_视频名_clips_1.zip</li><li>「打包下载全部」在格式统一时同样用该格式做前缀，混合格式用 MIX_ 开头</li></ul></article>
+    <article class="ver" id="v1.6.11"><div class="ver-head"><span class="ver-v">v1.6.11</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>结果可以看大图</h2><ul><li>点缩略图或「查看」按钮全屏预览，GIF / WebP / APNG 直接播动画，MP4 能直接播放</li><li>顶栏显示文件名、尺寸、帧数、体积，也能在这里直接下载</li><li>点空白处或按 Esc 关闭</li></ul></article>
+    <article class="ver" id="v1.6.10"><div class="ver-head"><span class="ver-v">v1.6.10</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>处理中时间轴会锁住</h2><ul><li>导出或打包期间不能拖动时间轴，避免一边导出一边改片段</li><li>鼠标移到时间轴上会显示「处理中」状态</li></ul></article>
+    <article class="ver" id="v1.6.9"><div class="ver-head"><span class="ver-v">v1.6.9</span><span class="tag fix">修复</span><time datetime="2026-12-08">2026-12-08</time></div><h2>不再导出「一张静止画面」</h2><ul><li>新增取帧自检：如果所有帧完全一样，会明确提示「取帧异常」，而不是悄悄给你一个静止文件</li><li>定位画面更准，偏移过大时会自动重试，减少拿到上一帧旧画面的情况</li><li>结果里标注解码方式和帧数，方便判断自己的视频是否正常</li></ul></article>
+    <article class="ver" id="v1.6.8"><div class="ver-head"><span class="ver-v">v1.6.8</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>多次导出的结果不再互相覆盖</h2><ul><li>换格式再导出会保留上一次结果，按批次排列，每批带格式标签</li><li>每个文件标注自己的格式，下载按钮文案与真实文件一致</li><li>可以按批打包、全部打包，也能删除单批或清空结果</li><li>导出按钮上直接显示当前格式与参数</li></ul></article>
+    <article class="ver" id="v1.6.7"><div class="ver-head"><span class="ver-v">v1.6.7</span><span class="tag improve">改进</span><time datetime="2026-12-08">2026-12-08</time></div><h2>导出时能看到进度了</h2><ul><li>导出和打包的按钮在处理期间不可点，按钮内用进度填充加百分比显示进度</li><li>完成后按钮自动恢复可用</li></ul></article>
+    <article class="ver" id="v1.6.6"><div class="ver-head"><span class="ver-v">v1.6.6</span><span class="tag new">新功能</span><time datetime="2026-12-08">2026-12-08</time></div><h2>手机上可以捏合缩放裁切框</h2><ul><li>两指缩放裁切框、单指拖动移位，锁比例时不会变形，也不会缩出画面</li><li>长按时间轴上的片段 0.35 秒可以删除，短按仍然只是定位时间</li><li>删除确认按钮按手指大小做，提示跟随语言切换</li><li>电脑上的右键和删除按钮保持不变</li></ul></article>
+    <article class="ver" id="v1.6.5"><div class="ver-head"><span class="ver-v">v1.6.5</span><span class="tag improve">改进</span><time datetime="2026-12-07">2026-12-07</time></div><h2>手机和平板可以完整使用了</h2><ul><li>没有鼠标也能框选片段、拖边缘微调、裁切和导出</li><li>片段边缘和裁切手柄的感应范围加大，更好按</li><li>点视频画面可以直接播放或暂停</li><li>触屏下自动隐藏用不上的「悬停预览」开关</li></ul></article>
+    <article class="ver" id="v1.6.4"><div class="ver-head"><span class="ver-v">v1.6.4</span><span class="tag improve">改进</span><time datetime="2026-12-07">2026-12-07</time></div><h2>加了一个「介绍」入口</h2><ul><li>工作台顶部可以直接进入介绍页，介绍页也能回到工作台</li><li>特别窄的屏幕上顶部按钮会自动换行，不再挤出屏幕</li></ul></article>
+    <article class="ver" id="v1.6.3"><div class="ver-head"><span class="ver-v">v1.6.3</span><span class="tag new">新功能</span><time datetime="2026-12-07">2026-12-07</time></div><h2>介绍页支持四种语言</h2><ul><li>简体中文、繁體中文、English、日本語 自由切换</li><li>语言选择与工作台共用，切换一次两边都记住</li></ul></article>
+    <article class="ver" id="v1.6.2"><div class="ver-head"><span class="ver-v">v1.6.2</span><span class="tag new">新功能</span><time datetime="2026-12-07">2026-12-07</time></div><h2>新增介绍页</h2><ul><li>功能介绍、五种格式对比、三步使用流程，还有一整页常见问题</li><li>工作台每个参数旁边加了问号，点开就知道这个设置是干什么的</li></ul></article>
+    <article class="ver" id="v1.6.1"><div class="ver-head"><span class="ver-v">v1.6.1</span><span class="tag improve">改进</span><time datetime="2026-12-07">2026-12-07</time></div><h2>正式定名 ClipSnap 截影</h2><ul><li>中文名「截影」，英文名 ClipSnap</li><li>五种格式全部可用：GIF、动态 WebP、APNG、MP4、iPhone 实况照片</li></ul></article>
+    <article class="ver" id="v1.6.0"><div class="ver-head"><span class="ver-v">v1.6.0</span><span class="tag new">新功能</span><time datetime="2026-12-07">2026-12-07</time></div><h2>四种语言，更好的搜索收录</h2><ul><li>界面支持简体中文、繁體中文、English、日本語，默认跟随浏览器语言</li><li>补全了搜索引擎和社交分享需要的标题、描述与预览信息</li></ul></article>
+    <article class="ver" id="v1.5.3"><div class="ver-head"><span class="ver-v">v1.5.3</span><span class="tag improve">改进</span><time datetime="2026-12-07">2026-12-07</time></div><h2>名称与按钮文案统一</h2><ul><li>全站统一使用 ClipSnap 截影</li><li>导出按钮简化为「导出全部」</li></ul></article>
+    <article class="ver" id="v1.5.2"><div class="ver-head"><span class="ver-v">v1.5.2</span><span class="tag improve">改进</span><time datetime="2026-12-07">2026-12-07</time></div><h2>悬停预览更顺手</h2><ul><li>开关移到静音按钮旁边</li><li>鼠标离开时间轴，预览立刻消失</li></ul></article>
+    <article class="ver" id="v1.5.1"><div class="ver-head"><span class="ver-v">v1.5.1</span><span class="tag new">新功能</span><time datetime="2026-12-06">2026-12-06</time></div><h2>可以按比例裁切了</h2><ul><li>支持自由比例和 1:1、16:9、9:16、4:3、3:4</li><li>裁切框可居中、可恢复整个画面，导出严格按裁切尺寸</li></ul></article>
+    <article class="ver" id="v1.5.0"><div class="ver-head"><span class="ver-v">v1.5.0</span><span class="tag improve">改进</span><time datetime="2026-12-06">2026-12-06</time></div><h2>一屏完成所有操作</h2><ul><li>桌面左右分栏，手机换成标签页，不用来回滚动找按钮</li></ul></article>
+    <article class="ver" id="v1.3.0"><div class="ver-head"><span class="ver-v">v1.3.0</span><span class="tag improve">改进</span><time datetime="2026-12-06">2026-12-06</time></div><h2>导出速度提升 5 到 10 倍</h2><ul><li>常见的 MP4（H.264）视频导出明显更快，几秒的片段通常一两秒出结果</li></ul></article>
+    <article class="ver" id="v1.2.0"><div class="ver-head"><span class="ver-v">v1.2.0</span><span class="tag new">新功能</span><time datetime="2026-12-05">2026-12-05</time></div><h2>一个片段，五种格式</h2><ul><li>新增动态 WebP、APNG、MP4 与 iPhone 实况照片导出</li><li>时间轴上鼠标扫过就能预览画面</li></ul></article>
+    <article class="ver" id="v1.1.0"><div class="ver-head"><span class="ver-v">v1.1.0</span><span class="tag new">新功能</span><time datetime="2026-12-05">2026-12-05</time></div><h2>时间轴可以画片段了</h2><ul><li>按住拖拽建片段、拖边缘改起止、整段移动</li><li>可以一键均分成多段，多个片段打包成 ZIP 下载</li></ul></article>
+    <article class="ver" id="v1.0.0"><div class="ver-head"><span class="ver-v">v1.0.0</span><span class="tag new">新功能</span><time datetime="2026-12-05">2026-12-05</time></div><h2>第一版上线</h2><ul><li>在浏览器里把视频片段导出成 GIF</li><li>单文件、不装软件、视频不上传</li></ul></article>
+    <!-- static:end -->
+  </div>
+
+  <a class="back" href="./index.html" data-ui="back">← 返回工作台</a>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>ClipSnap 截影 · 浏览器本地视频片段导出工具</div>
+    <div><a href="./intro.html">GIF · 动态 WebP · APNG · MP4 · iPhone 实况</a></div>
+  </div>
+</footer>
+
+<script src="./updates.js"></script>
+<script>
+(function () {
+  'use strict';
+  var data = window.UPDATES;
+  if (!data) return;
+  /* 托管平台会把 xxx.html 302 到 xxx（丢查询参数），这里直接把内部链接改成无扩展名 */
+  (function () {
+    if (!/doubao\.link$/.test(location.hostname)) return;
+    document.querySelectorAll('a[href$=".html"],a[href*=".html?"],a[href*=".html#"]').forEach(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/\.html(?=[?#]|$)/, ''));
+    });
+  })();
+
+  var KEY = { 'zh-CN': 'zh', 'zh-TW': 'tw', 'en': 'en', 'ja': 'ja' };
+  var META = {
+    'zh-CN': { t: '更新记录 · ClipSnap 截影', d: 'ClipSnap 截影的版本更新记录：新增了哪些功能、改进了什么体验、修复了哪些问题，用普通用户看得懂的方式记录每一次变化。', h: '更新记录', l: '每一次改动都在这里。按时间从新到旧排列，只讲「你能用到什么」，不写技术细节。' },
+    'zh-TW': { t: '更新記錄 · ClipSnap 截影', d: 'ClipSnap 截影的版本更新記錄：新增了哪些功能、改進了什麼體驗、修復了哪些問題，用普通使用者看得懂的方式記錄每一次變化。', h: '更新記錄', l: '每一次改動都在這裡。按時間從新到舊排列，只講「你能用到什麼」，不寫技術細節。' },
+    'en': { t: 'Release notes · ClipSnap', d: 'Every ClipSnap release in plain language: what was added, what got better and what was fixed — no technical detail.', h: 'Release notes', l: 'Every change in one place, newest first, described by what you can actually do with it.' },
+    'ja': { t: '更新履歴 · ClipSnap', d: 'ClipSnap の更新履歴です。追加された機能、改善された使い勝手、修正された不具合を、専門用語なしでまとめています。', h: '更新履歴', l: 'すべての変更を新しい順にまとめました。「何ができるようになったか」だけを書いています。' }
+  };
+
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q && KEY[q]) return q;
+    var saved = null;
+    try { saved = localStorage.getItem('clipsnap.lang'); } catch (e) {}
+    if (saved && KEY[saved]) return saved;
+    var nav = navigator.language || 'zh-CN';
+    if (/^zh-(TW|HK|MO)/i.test(nav)) return 'zh-TW';
+    if (/^zh/i.test(nav)) return 'zh-CN';
+    if (/^ja/i.test(nav)) return 'ja';
+    if (/^en/i.test(nav)) return 'en';
+    return 'zh-CN';
+  }
+
+  function render(lang) {
+    var ui = data.ui[lang] || data.ui['zh-CN'];
+    var k = KEY[lang] || 'zh';
+    var m = META[lang] || META['zh-CN'];
+    document.documentElement.lang = lang;
+    document.title = m.t;
+    var d = document.querySelector('meta[name=description]');
+    if (d) d.setAttribute('content', m.d);
+    document.querySelector('meta[property="og:title"]').setAttribute('content', m.t);
+    document.querySelector('meta[property="og:description"]').setAttribute('content', m.d);
+    document.getElementById('pageH1').textContent = m.h;
+    document.getElementById('pageLead').textContent = m.l;
+    document.getElementById('latestPill').textContent = ui.latest + ' ' + data.latest;
+    var intro = document.querySelector('[data-ui=intro]');
+    if (intro) intro.textContent = lang === 'en' ? 'Intro' : lang === 'ja' ? '紹介' : lang === 'zh-TW' ? '介紹' : '介绍';
+    document.querySelector('[data-ui=updates]').textContent = ui.navUpdates;
+    document.querySelector('[data-ui=work]').textContent = ui.work;
+    document.querySelector('[data-ui=back]').textContent = ui.back;
+
+    document.getElementById('verList').innerHTML = data.versions.map(function (item, i) {
+      var t = item[k] || item.zh;
+      var lis = t.items.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+      return '<article class="ver' + (i === 0 ? ' is-latest' : '') + '" id="' + item.v + '">' +
+        '<div class="ver-head"><span class="ver-v">' + item.v + '</span>' +
+        '<span class="tag ' + item.tag + '">' + (ui[item.tag] || '') + '</span>' +
+        '<time datetime="' + item.date + '">' + item.date + '</time></div>' +
+        '<h2>' + t.title + '</h2><ul>' + lis + '</ul></article>';
+    }).join('');
+    var sel = document.getElementById('langSel');
+    if (sel) sel.value = lang;
+    try { localStorage.setItem('clipsnap.lang', lang); } catch (e) {}
+  }
+
+  var cur = pickLang();
+  render(cur);
+  document.getElementById('langSel').addEventListener('change', function (e) {
+    var lg = e.target.value;
+    history.replaceState(null, '', './changelog.html?lang=' + lg);
+    render(lg);
+  });
+  if (location.hash) {
+    var el = document.querySelector(location.hash);
+    if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60);
+  }
+})();
+</script>
+</body>
+</html>

@@ -115,7 +115,7 @@
   .lang{background:#141922;color:#dbe3ef;border:1px solid #232b39;border-radius:9px;padding:7px 9px;font-size:13px;cursor:pointer;margin-left:18px}
   .lang:hover{border-color:#3a4457}
 
-  .hero{padding:72px 0 56px}
+  .hero{padding-top:72px;padding-bottom:56px}
   .tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);padding:5px 11px;border-radius:999px;background:var(--panel)}
   .dot{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
   h1{font-size:clamp(28px,4.6vw,44px);line-height:1.25;letter-spacing:-.5px;margin:18px 0 16px;font-weight:800}
@@ -130,7 +130,8 @@
   .shot img{display:block;width:100%;height:auto}
   .shot figcaption{font-size:13px;color:var(--muted);padding:11px 16px;border-top:1px solid var(--line)}
 
-  section{padding:56px 0;border-top:1px solid var(--line)}
+  section{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
+  section[id]{scroll-margin-top:74px}
   h2{font-size:clamp(21px,2.6vw,27px);letter-spacing:-.2px;margin-bottom:8px;font-weight:750}
   .sub{color:var(--muted);font-size:14.5px;margin-bottom:28px}
 
@@ -168,17 +169,41 @@
   .cta-box h2{margin-bottom:6px}
   .cta-box p{color:var(--muted);font-size:14px;margin-bottom:20px}
 
+  .upd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .upd-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;transition:border-color .18s,transform .18s}
+  .upd-card:hover{border-color:#3a4457;transform:translateY(-1px)}
+  .upd-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
+  .upd-v{color:var(--text);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+  .upd-tag{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid;line-height:1.5}
+  .upd-tag.new{color:#3ddc84;border-color:#2b5c42;background:#12251b}
+  .upd-tag.improve{color:#4ea1ff;border-color:#223d5c;background:#101d29}
+  .upd-tag.fix{color:#ffc857;border-color:#5c4a22;background:#241d10}
+  .upd-date{margin-left:auto;font-variant-numeric:tabular-nums}
+  .upd-card h3{font-size:15px;margin-bottom:8px;font-weight:700}
+  .upd-card ul{list-style:none;display:grid;gap:5px}
+  .upd-card li{position:relative;padding-left:12px;font-size:13.4px;color:#a8b4c6;line-height:1.65}
+  .upd-card li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#4a5568}
+  .more{display:inline-block;margin-top:16px;color:var(--accent);font-size:14px}
+  .more:hover{filter:brightness(1.1)}
   footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13px}
   .foot{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
   @media (max-width:860px){
     .grid{grid-template-columns:1fr 1fr}
-    .hero{padding:48px 0 40px}
+    .upd-grid{grid-template-columns:1fr}
+    .hero{padding-top:48px;padding-bottom:40px}
     .nav nav{display:none}
   }
   @media (max-width:560px){
+    .brand{white-space:nowrap}
+    .brand span{display:none}
+    .nav{gap:8px}
+    .cta{padding:7px 12px;font-size:13px;white-space:nowrap;margin-left:10px}
+    .lang{margin-left:6px;padding:6px 7px;font-size:12px;max-width:110px}
+  }
+  @media (max-width:560px){
     .grid{grid-template-columns:1fr}
-    section{padding:42px 0}
+    section{padding-top:42px;padding-bottom:42px}
     .cta-box{padding:24px 18px}
     table{font-size:12.6px}
     th,td{padding:9px 8px}
@@ -195,6 +220,7 @@
       <a href="#features">功能</a>
       <a href="#formats">格式对比</a>
       <a href="#how">怎么用</a>
+      <a href="#updates">更新</a>
       <a href="#faq">常见问题</a>
     </nav>
     <select id="langSel" class="lang" aria-label="Language">
@@ -327,6 +353,18 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="updates" class="wrap">
+    <h2>最近更新</h2>
+    <p class="sub">每次改动都记在这里，只讲你能用到什么。</p>
+    <div class="upd-grid" id="updList"><!-- UPDATES:START -->
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.17"><div class="upd-head"><span class="upd-v">v1.6.17</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>更新记录有独立页面了</h3><ul><li>介绍页新增「最近更新」，一眼看到最近几个版本改了什么</li><li>点任意一条进入完整更新记录，所有版本按时间从新到旧排列</li><li>工作台顶部显示的版本号也能点开，随时查看最近改了什么</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.16"><div class="upd-head"><span class="upd-v">v1.6.16</span><span class="upd-tag improve">改进</span><span class="upd-date">2026-12-08</span></div><h3>「原始尺寸」导出现在真的清晰了</h3><ul><li>选择「原始尺寸」会按画面真实像素导出，不再被压缩到 800px 宽，1080p 的视频终于能拿到 1080p 的图</li><li>宽度档位新增 800、1024、1280，需要更大更清晰可以直接选</li><li>设置里会显示「实际 1280×720」，导出前就能看清最终分辨率</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.15"><div class="upd-head"><span class="upd-v">v1.6.15</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>悬停预览可以「真播放」了</h3><ul><li>鼠标在时间轴上滑动，预览浮窗里会直接播放那个位置的画面，移开就停下</li><li>想回到原来的逐帧预览，点时间轴右边的「静态帧」就好</li><li>预览会自动跟随裁切范围，看到什么就导出什么</li></ul></a>
+      <a class="upd-card" href="./changelog.html?lang=zh-CN#v1.6.14"><div class="upd-head"><span class="upd-v">v1.6.14</span><span class="upd-tag new">新功能</span><span class="upd-date">2026-12-08</span></div><h3>刷新网页不再丢工作</h3><ul><li>视频、所有片段、播放位置和已经导出的结果都会自动存在浏览器里，刷新后自动恢复</li><li>关闭标签页或切到后台之前会再保存一次</li><li>导出的文件也能一起恢复（单次合计不超过 150MB），不用重新导出</li></ul></a>
+    <!-- UPDATES:END --></div>
+    <a class="more" href="./changelog.html" id="updMore">全部版本记录 →</a>
   </section>
 
   <section id="faq" class="wrap">
@@ -488,6 +526,7 @@
         : 'ClipSnap 截影 界面截图：左侧视频预览与时间轴上的两个片段，右侧是片段列表与导出设置';
     }
     try { localStorage.setItem('clipsnap.lang', lang); } catch (e) {}
+    if (window.renderUpdates) window.renderUpdates(lang);
   }
 
   var sel = document.getElementById('langSel');
@@ -505,6 +544,61 @@
   apply(initial);
   window.__i18n = { apply: apply, get lang() { return document.documentElement.lang; } };
 })();
+</script>
+<script src="./updates.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* 托管平台会把 xxx.html 302 到 xxx（丢查询参数），这里直接把内部链接改成无扩展名 */
+  (function () {
+    if (!/doubao\.link$/.test(location.hostname)) return;
+    document.querySelectorAll('a[href$=".html"],a[href*=".html?"],a[href*=".html#"]').forEach(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/\.html(?=[?#]|$)/, ''));
+    });
+  })();
+  function lang() {
+    try { return localStorage.getItem('clipsnap.lang') || document.documentElement.lang || 'zh-CN'; }
+    catch (e) { return 'zh-CN'; }
+  }
+  window.renderUpdates = function (lg) {
+    var list = document.getElementById('updList');
+    if (!list || !window.UPDATES) return;
+    lg = lg || lang();
+    var data = window.UPDATES, ui = data.ui[lg] || data.ui['zh-CN'];
+    var map = { 'zh-CN': 'zh', 'zh-TW': 'tw', en: 'en', ja: 'ja' };
+    var key = map[lg] || 'zh';
+    list.innerHTML = data.versions.slice(0, 4).map(function (item) {
+      var d = item[key] || item.zh;
+      var items = d.items.slice(0, 3).map(function (t) { return '<li>' + t + '</li>'; }).join('');
+      var ext = /\.doubao\.link$/.test(location.hostname) ? '' : '.html';
+      return '<a class="upd-card" href="./changelog' + ext + '?lang=' + lg + '#' + item.v + '">' +
+        '<div class="upd-head"><span class="upd-v">' + item.v + '</span>' +
+        '<span class="upd-tag ' + item.tag + '">' + (ui[item.tag] || '') + '</span>' +
+        '<span class="upd-date">' + item.date + '</span></div>' +
+        '<h3>' + d.title + '</h3><ul>' + items + '</ul></a>';
+    }).join('');
+    var more = document.getElementById('updMore');
+    if (more) more.textContent = ui.viewAll;
+  };
+  window.renderUpdates(lang());
+})();
+</script>
+<script>
+/* 页内锚点改为脚本滚动：宿主平台会拦截 <a href="#x"> 的原生跳转，把地址变成应用根路径（跳回工作台），
+   因此这里在 capture 阶段接管，只做 smooth scroll，不改 URL。 */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var a = t.closest('a[href^="#"]');
+  if (!a) return;
+  var id = (a.getAttribute('href') || '').slice(1);
+  if (!id) return;
+  var el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  e.stopPropagation();
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, true);
 </script>
 </body>
 </html>

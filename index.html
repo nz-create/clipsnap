@@ -76,7 +76,8 @@
   }
   .brand h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px;white-space:nowrap;}
   .brand h1 .cn{color:var(--muted,#8b93a1);font-weight:500;margin-left:2px;font-size:13px;}
-  .brand .ver{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;}
+  .brand .ver{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;cursor:pointer}
+  .brand .ver:hover{color:var(--text);border-color:#3a4457}
   .head-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
   .lang-wrap select{
     background:var(--panel-2);color:var(--text);border:1px solid var(--line);
@@ -317,9 +318,30 @@
   /* ---------- 时间轴 ---------- */
   .timeline{flex:none;padding:5px 12px 9px;background:var(--bg-soft);}
   .ruler{height:18px;position:relative;overflow:hidden;cursor:pointer;}
+  .track-scroll{
+    position:relative;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:thin;scrollbar-color:#2b3547 transparent;overscroll-behavior-x:contain;
+  }
+  .track-scroll::-webkit-scrollbar{height:8px;}
+  .track-scroll::-webkit-scrollbar-thumb{background:#2b3547;border-radius:4px;}
+  .track-scroll::-webkit-scrollbar-thumb:hover{background:#3a4759;}
+  .track-scroll::-webkit-scrollbar-track{background:transparent;}
+  .zoom-ctl{display:inline-flex;align-items:center;border:1px solid var(--line-soft);border-radius:8px;overflow:hidden;background:#141a24;}
+  .zoom-ctl button{width:26px;height:22px;border:0;background:transparent;color:#93a0b4;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;}
+  .zoom-ctl button:hover:not(:disabled){background:#1d2534;color:var(--text);}
+  .zoom-ctl button:disabled{opacity:.32;cursor:default;}
+  .zoom-val{font-size:10.5px;color:#8b97ab;min-width:40px;text-align:center;font-variant-numeric:tabular-nums;user-select:none;}
+  @media (max-width:560px){
+    .hint-main{display:none;}
+  }
+  @media (pointer:coarse){
+    .zoom-ctl button{width:34px;height:28px;font-size:16px;}
+    .zoom-val{min-width:46px;font-size:11.5px;}
+  }
   #rulerCanvas{width:100%;height:18px;display:block;}
   .track{
     position:relative;height:78px;
+    width:calc(100% * var(--zoom, 1));
     background:
       repeating-linear-gradient(90deg, #131822 0 1px, transparent 1px 10%),
       #0e121a;
@@ -824,7 +846,7 @@
   <div class="brand">
     <div class="logo">CS</div>
     <h1>ClipSnap <span class="cn">截影</span></h1>
-    <span class="ver">v1.6.16</span>
+    <span class="ver">v1.6.19</span>
   </div>
   <div class="head-actions">
     <label class="lang-wrap" title="Language / 语言">
@@ -894,9 +916,11 @@
     <div class="timeline">
       <div class="ruler" id="ruler"><canvas id="rulerCanvas"></canvas></div>
       <div class="track-wrap" id="trackWrap">
-        <div class="track" id="track">
-          <div id="segLayer"></div>
-          <div class="playhead" id="playhead" style="left:0"></div>
+        <div class="track-scroll" id="trackScroll">
+          <div class="track" id="track">
+            <div id="segLayer"></div>
+            <div class="playhead" id="playhead" style="left:0"></div>
+          </div>
         </div>
         <div class="hover-prev" id="hoverPrev">
           <canvas id="hoverCanvas"></canvas>
@@ -908,7 +932,12 @@
         <span class="hint-main">在轨道上<b style="color:#98a3b6">拖拽框选</b>片段 · 拖动片段左右边缘微调 · <span class="touch-only">长按片段可删除</span><span class="kbd-only"><kbd>Del</kbd> 删除选中</span></span>
         <button class="chip on" id="btnHover"><i></i>悬停预览<span class="help" tabindex="0">?<span class="tip">鼠标在时间轴上移动时，浮窗显示该位置的画面；鼠标移出时间轴立即隐藏。关闭后不再显示预览，可省一点性能。</span></span></button>
         <span class="hp-mode" id="hpMode"><button type="button" data-mode="still">静态帧</button><button type="button" data-mode="live">实时播放</button></span>
-        <span id="zoomInfo"></span>
+        <span class="zoom-ctl" id="zoomCtl">
+          <button type="button" id="btnZoomOut" title="缩小时间轴 ⌘/Ctrl -" aria-label="缩小时间轴">−</button>
+          <span class="zoom-val" id="zoomInfo">100%</span>
+          <button type="button" id="btnZoomIn" title="放大时间轴 ⌘/Ctrl +" aria-label="放大时间轴">+</button>
+          <button type="button" id="btnZoomFit" title="适配宽度 Shift Z" aria-label="适配宽度">⤢</button>
+        </span>
       </div>
     </div>
   </section>
@@ -1417,6 +1446,7 @@
     duration: 0,
     segments: [],
     selectedId: null,
+    zoom: 1,
     exporting: false,
     zipping: false,
     results: [],
@@ -1447,6 +1477,7 @@
     dlgMask: $('dlgMask'), dlgTitle: $('dlgTitle'), dlgSub: $('dlgSub'),
     dlgCancel: $('dlgCancel'), dlgOk: $('dlgOk'),
     prevVideo: $('prevVideo'), trackWrap: $('trackWrap'), hoverPrev: $('hoverPrev'),
+    trackScroll: $('trackScroll'), btnZoomOut: $('btnZoomOut'), btnZoomIn: $('btnZoomIn'), btnZoomFit: $('btnZoomFit'),
     hoverVideo: $('hoverVideo'), hpLive: $('hpLive'), hpMode: $('hpMode'),
     hoverCanvas: $('hoverCanvas'), hoverTime: $('hoverTime'), btnHover: $('btnHover')
   };
@@ -1728,25 +1759,83 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, 18);
-    if (!state.duration) return;
+    if (!state.duration) { syncZoomUI(); return; }
 
-    const steps = [0.1,0.25,0.5,1,2,5,10,15,30,60,120,300,600];
-    const perSec = w / state.duration;
+    const perSec = pxPerSec();
+    const sl = els.trackScroll ? els.trackScroll.scrollLeft : 0;
+    const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
     let step = steps[steps.length - 1];
-    for (const s of steps) { if (s * perSec >= 62) { step = s; break; } }
+    for (const s of steps) { if (s * perSec >= 58) { step = s; break; } }
 
     ctx.font = '10px -apple-system, "PingFang SC", sans-serif';
     ctx.fillStyle = '#6b7688';
     ctx.textBaseline = 'middle';
     ctx.strokeStyle = '#39424f';
     ctx.lineWidth = 1;
-    for (let t = 0; t <= state.duration + 1e-6; t += step) {
-      const x = Math.round(t * perSec) + 0.5;
+    const tStart = Math.floor(sl / perSec / step) * step;
+    const tEnd = Math.min(state.duration, (sl + w) / perSec + step);
+    for (let t = tStart; t <= tEnd + 1e-9; t += step) {
+      if (t < -1e-9) continue;
+      const x = Math.round(t * perSec - sl) + 0.5;
+      if (x < -2 || x > w + 2) continue;
       ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, 18); ctx.stroke();
-      const label = t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}` : `${+t.toFixed(2)}s`;
+      const label = t >= 60
+        ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`
+        : `${+t.toFixed(step < 0.1 ? 3 : 2)}s`;
       ctx.fillText(label, x + 3, 7);
     }
-    els.zoomInfo.textContent = state.duration ? `${state.duration.toFixed(1)}s 总时长 · ${perSec.toFixed(1)}px/s` : '';
+    syncZoomUI();
+  }
+
+  /* ================= 时间轴缩放（参考 Final Cut Pro） ================= */
+  const ZOOM_MIN = 1, ZOOM_MAX = 24;
+  let zoomRaf = 0, zoomPending = null, zoomPendingX = 0;
+
+  function syncZoomUI() {
+    if (els.zoomInfo) els.zoomInfo.textContent = state.duration ? Math.round(state.zoom * 100) + '%' : '—';
+    if (els.btnZoomOut) els.btnZoomOut.disabled = !state.duration || state.zoom <= ZOOM_MIN + 0.001;
+    if (els.btnZoomIn) els.btnZoomIn.disabled = !state.duration || state.zoom >= ZOOM_MAX - 0.001;
+    if (els.btnZoomFit) els.btnZoomFit.disabled = !state.duration || state.zoom <= ZOOM_MIN + 0.001;
+  }
+
+  // 以 anchorClientX（默认视口中心）为锚点缩放，锚点处的时间保持不动
+  function setZoom(z, anchorClientX) {
+    if (!state.duration || !els.trackScroll) return;
+    const wrap = els.trackScroll;
+    const nz = clamp(z, ZOOM_MIN, ZOOM_MAX);
+    if (Math.abs(nz - state.zoom) < 0.0005) { syncZoomUI(); return; }
+    const rect = wrap.getBoundingClientRect();
+    const ax = anchorClientX == null ? wrap.clientWidth / 2 : clamp(anchorClientX - rect.left, 0, wrap.clientWidth);
+    const tAnchor = (wrap.scrollLeft + ax) / pxPerSec();
+    state.zoom = nz;
+    wrap.style.setProperty('--zoom', nz);
+    wrap.scrollLeft = clamp(tAnchor * pxPerSec() - ax, 0, Math.max(0, wrap.scrollWidth - wrap.clientWidth));
+    drawRuler();
+    renderSegments();
+    syncZoomUI();
+  }
+
+  function queueZoom(z, x) {
+    zoomPending = z; zoomPendingX = x;
+    if (zoomRaf) return;
+    zoomRaf = requestAnimationFrame(() => {
+      zoomRaf = 0;
+      setZoom(zoomPending, zoomPendingX);
+    });
+  }
+
+  function fitZoom() { setZoom(ZOOM_MIN); }
+
+  // 播放时让播放头留在可视范围里
+  function followPlayhead() {
+    if (!els.trackScroll || state.zoom <= 1.001) return;
+    const wrap = els.trackScroll;
+    const x = timeToPx(els.video.currentTime);
+    const pad = 48;
+    const left = wrap.scrollLeft;
+    const right = left + wrap.clientWidth;
+    if (x < left + pad) { wrap.scrollLeft = Math.max(0, x - pad); drawRuler(); }
+    else if (x > right - pad) { wrap.scrollLeft = x - wrap.clientWidth + pad; drawRuler(); }
   }
 
   function renderSegments() {
@@ -2041,10 +2130,69 @@
   });
   els.track.addEventListener('pointercancel', clearLp);
 
+  /* ---------- 缩放交互：⌘/Ctrl + 滚轮、滚轮横移、按钮、快捷键 ---------- */
+  els.trackWrap.addEventListener('wheel', (e) => {
+    if (!state.duration || state.exporting) return;
+    const unit = e.deltaMode === 1 ? 16 : 1;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      queueZoom(state.zoom * Math.exp(-e.deltaY * unit * 0.0022), e.clientX);
+      return;
+    }
+    if (state.zoom > 1.001) {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (d) { e.preventDefault(); els.trackScroll.scrollLeft += d * unit; }
+    }
+  }, { passive: false });
+
+  els.trackScroll.addEventListener('scroll', () => { drawRuler(); }, { passive: true });
+
+  if (els.btnZoomIn) els.btnZoomIn.addEventListener('click', () => setZoom(state.zoom * 1.6));
+  if (els.btnZoomOut) els.btnZoomOut.addEventListener('click', () => setZoom(state.zoom / 1.6));
+  if (els.btnZoomFit) els.btnZoomFit.addEventListener('click', fitZoom);
+
+  // 触屏：放大后两指拖动平移轨道
+  (function initTrackPan() {
+    const pts = new Map();
+    let pan = null;
+    els.track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || state.zoom <= 1.001) return;
+      pts.set(e.pointerId, e.clientX);
+      if (pts.size !== 2) return;
+      e.stopPropagation();
+      if (drag) {
+        if (drag.mode === 'create' && drag.seg && drag.seg.id === 'draft') {
+          state.segments = state.segments.filter((s) => s !== drag.seg);
+        }
+        drag = null;
+        renderSegments();
+      }
+      const xs = [...pts.values()];
+      pan = { x: (xs[0] + xs[1]) / 2, sl: els.trackScroll.scrollLeft };
+    }, true);
+
+    els.track.addEventListener('pointermove', (e) => {
+      if (!pan || !pts.has(e.pointerId)) return;
+      const xs = [...pts.values()];
+      if (xs.length < 2) return;
+      e.stopPropagation();
+      const cx = (xs[0] + xs[1]) / 2;
+      els.trackScroll.scrollLeft = Math.max(0, pan.sl - (cx - pan.x));
+    }, true);
+
+    const drop = (e) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pan = null;
+    };
+    els.track.addEventListener('pointerup', drop, true);
+    els.track.addEventListener('pointercancel', drop, true);
+  })();
+
   els.ruler.addEventListener('pointerdown', (e) => {
     if (!state.duration) return;
     const rect = els.ruler.getBoundingClientRect();
-    seekTo(pxToTime(e.clientX - rect.left));
+    const sl = els.trackScroll ? els.trackScroll.scrollLeft : 0;
+    seekTo(pxToTime(e.clientX - rect.left + sl));
   });
 
   /* ================= 播放控制 ================= */
@@ -2071,6 +2219,7 @@
     els.tcNow.textContent = fmt(els.video.currentTime);
     if (state.duration) {
       els.playhead.style.left = timeToPx(els.video.currentTime) + 'px';
+      if (!els.video.paused) followPlayhead();
     }
   });
 
@@ -2352,7 +2501,11 @@
     else if (e.key === 'Delete' || e.key === 'Backspace') {
       const seg = selectedSeg();
       if (seg) { e.preventDefault(); removeSegment(seg.id); }
-    } else if (e.key === 'i' || e.key === 'I') { $('btnSetIn').click(); }
+    } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+' || e.code === 'Equal')) { e.preventDefault(); setZoom(state.zoom * 1.6); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key === '-' || e.key === '_')) { e.preventDefault(); setZoom(state.zoom / 1.6); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === '0') { e.preventDefault(); fitZoom(); }
+    else if (e.shiftKey && (e.key === 'Z' || e.key === 'z')) { e.preventDefault(); fitZoom(); }
+    else if (e.key === 'i' || e.key === 'I') { $('btnSetIn').click(); }
     else if (e.key === 'o' || e.key === 'O') { $('btnSetOut').click(); }
   });
 
@@ -2390,6 +2543,31 @@
     syncOutHint();
     syncActionMeta();
   }
+  /* 托管平台下内部链接去掉 .html（302 会丢参数） */
+  (function () {
+    if (!/doubao\.link$/.test(location.hostname)) return;
+    document.querySelectorAll('a[href$=".html"],a[href*=".html?"]').forEach(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/\.html(?=[?#]|$)/, ''));
+    });
+  })();
+
+  /* 版本徽标：点开更新记录（新标签，避免打断当前工作） */
+  (function () {
+    const b = document.querySelector('.brand .ver');
+    if (!b) return;
+    b.setAttribute('role', 'link');
+    b.setAttribute('tabindex', '0');
+    b.title = '查看最近更新';
+    const go = function (e) {
+      if (e) e.preventDefault();
+      window.open('./changelog' + (/\.doubao\.link$/.test(location.hostname) ? '' : '.html'), '_blank', 'noopener');
+    };
+    b.addEventListener('click', go);
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') go(e);
+    });
+  })();
+
   $('selFps').addEventListener('change', (e) => { state.settings.fps = +e.target.value; syncSettingLabels(); saveSettings(); });
   $('selWidth').addEventListener('change', (e) => { state.settings.width = +e.target.value; syncSettingLabels(); saveSettings(); });
   $('selColors').addEventListener('change', (e) => { state.settings.colors = +e.target.value; syncSettingLabels(); saveSettings(); });
